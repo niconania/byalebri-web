@@ -21,12 +21,16 @@
     premio: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 3.5-2 3.5 2-1.5-7"/>',
     candado: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
     repetir: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
+    abajo: '<path d="m6 9 6 6 6-6"/>',
   };
   const icono = (nombre) => `<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[nombre]}</svg>`;
 
   // Un proyecto sale en su área principal y en las que tenga en "tambien".
   const areasDe = (p) => [p.area, ...(p.tambien || [])];
   const esDe = (p, area) => areasDe(p).includes(area);
+  // Y en las divisiones de su área que diga "sub" (identidad, lyric, colaboraciones…).
+  const subsDe = (p) => [].concat(p.sub || []);
+  const redes = (lista) => lista.filter((r) => r.url);
 
   /* ── Estructura común ── */
   function montarEstructura() {
@@ -34,10 +38,10 @@
     const ancla = (id) => (enInicio ? '' : 'index.html') + '#' + id;
     document.body.insertAdjacentHTML('afterbegin',
       '<div class="aviso"><strong>Prototipo para Alejandra</strong> · Textos y cifras de ejemplo, sacados de tu Behance e Instagram. El contacto no envía nada.</div>'
-      + '<header class="cabecera"><div class="caja">'
+      + `<header class="cabecera${enInicio ? ' cabecera--integrada' : ''}"><div class="caja">`
       +   `<a class="logo" href="${enInicio ? '#' : 'index.html'}" aria-label="alebri, inicio"><img src="img/marca/firma-negra.png" alt="alebri — Alejandra Briceño Ch, visual communication" width="78" height="46" /></a>`
       +   '<nav class="menu" id="menu">'
-      +     `<a href="${ancla('sobre-mi')}">Sobre mí</a><a href="${ancla('areas')}">Áreas</a><a href="${ancla('proyectos')}">Proyectos</a><a href="${ancla('experiencia')}">Experiencia</a><a href="${ancla('contacto')}">Contacto</a>`
+      +     `<a href="${ancla('sobre-mi')}">Sobre mí</a><a href="${ancla('areas')}">Áreas</a><a href="${ancla('proyectos')}">Proyectos</a><a href="${ancla('experiencia')}">Experiencia</a><a class="menu-hablemos" href="${ancla('contacto')}">Hablemos</a>`
       +   '</nav>'
       +   `<a class="boton boton--acento boton--chico" href="${ancla('contacto')}">Hablemos</a>`
       +   `<button class="menu-movil" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">${icono('menu')}</button>`
@@ -45,13 +49,21 @@
     document.body.insertAdjacentHTML('beforeend',
       '<footer class="pie"><div class="caja">'
       + '<img src="img/marca/firma-blanca.png" alt="alebri" width="108" height="64" />'
-      + '<nav class="pie-enlaces">' + D.redes.map((r) => `<a href="${r.url}" target="_blank" rel="noopener">${esc(r.nombre)}</a>`).join('') + '<span>hola@byalebri.com</span></nav>'
+      + '<nav class="pie-enlaces">' + redes(D.redes).map((r) => `<a href="${r.url}" target="_blank" rel="noopener">${esc(r.nombre)}</a>`).join('') + '<span>hola@byalebri.com</span></nav>'
       + '<div><div class="pie-colores"><span style="background:var(--azul)"></span><span style="background:var(--amarillo)"></span><span style="background:var(--rosado)"></span></div><p>© 2026 Alejandra Briceño Ch</p></div>'
       + '</div></footer>');
 
     const boton = $('.menu-movil');
     const menu = $('#menu');
     boton.addEventListener('click', () => boton.setAttribute('aria-expanded', String(menu.classList.toggle('abierto'))));
+    // En la portada la cabecera va integrada sobre lo blanco, sin línea que la
+    // separe; al bajar se vuelve una barra con fondo para seguir a mano.
+    if (enInicio) {
+      const cabecera = $('.cabecera');
+      const mirar = () => cabecera.classList.toggle('cabecera--solida', scrollY > 12);
+      addEventListener('scroll', mirar, { passive: true });
+      mirar();
+    }
     menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.classList.remove('abierto'); boton.setAttribute('aria-expanded', 'false'); } });
     document.addEventListener('click', (e) => {
       if (e.target.closest('[data-cerrar]')) e.target.closest('dialog').close();
@@ -101,12 +113,11 @@
 
     $('#numeros').innerHTML = D.numeros.map((n, i) => `<div class="numero" data-revelar style="--i:${i}"><strong data-contar="${n.valor}" data-prefijo="${n.prefijo || ''}">0</strong><span>${esc(n.texto)}</span></div>`).join('');
 
-    // Sobre mí: programas con su nivel e idiomas.
-    const NIVELES = ['', 'Básico', 'Intermedio', 'Avanzado'];
-    $('#lista-habilidades').innerHTML = D.habilidades.map((h) => `<li class="${h.nivel ? '' : 'sin-nivel'}"><span>${esc(h.nombre)}</span>`
-      + `<span class="nivel" aria-hidden="true">${[1, 2, 3].map((k) => `<i class="${h.nivel >= k ? 'lleno' : ''}"></i>`).join('')}</span>`
-      + `<small>${h.nivel ? NIVELES[h.nivel] : 'nivel por confirmar'}</small></li>`).join('');
-    $('#lista-idiomas').innerHTML = D.idiomas.map((x) => `<li>${esc(x)}</li>`).join('');
+    // Sobre mí: los programas se despliegan con su flechita; los idiomas, con su nivel.
+    $('#lista-habilidades').innerHTML = D.habilidades.map((h) => `<li>${esc(h)}</li>`).join('');
+    $('#cuenta-habilidades').textContent = D.habilidades.length;
+    $('#desplegar-programas').insertAdjacentHTML('beforeend', icono('abajo'));
+    $('#lista-idiomas').innerHTML = D.idiomas.map((x) => `<li>${esc(x.nombre)} <span>${esc(x.nivel)}</span></li>`).join('');
     $('#sello-idiomas').innerHTML = 'hablo español <span>·</span> I speak English';
 
     $('#lista-areas').innerHTML = Object.entries(D.areas).map(([id, a], i) => {
@@ -121,14 +132,19 @@
     const etiquetas = [['todo', 'Todo'], ...Object.entries(D.areas).map(([id, a]) => [id, a.nombre])];
     function pintarFiltros() {
       $('#filtros').innerHTML = etiquetas.map(([id, nombre]) => `<button class="filtro c-${id}" type="button" data-filtro="${id}" aria-pressed="${filtro === id}">${nombre}</button>`).join('');
+      // Cada área tiene sus divisiones (las "ventanitas"), con cuántos proyectos hay.
       const sf = $('#subfiltros');
-      sf.hidden = filtro !== 'diseno';
-      sf.innerHTML = [['', 'Todo diseño'], ...Object.entries(D.subareas)]
-        .map(([id, nombre]) => `<button class="filtro c-diseno" type="button" data-sub="${id}" aria-pressed="${(sub || '') === id}">${nombre}</button>`).join('');
+      sf.hidden = filtro === 'todo';
+      if (filtro === 'todo') return;
+      const delArea = D.proyectos.filter((p) => esDe(p, filtro));
+      sf.setAttribute('aria-label', 'Filtrar ' + D.areas[filtro].nombre.toLowerCase());
+      sf.innerHTML = [['', 'Todo ' + D.areas[filtro].nombre.toLowerCase()], ...Object.entries(D.subareas[filtro])].map(([id, nombre]) => {
+        const n = id ? delArea.filter((p) => subsDe(p).includes(id)).length : delArea.length;
+        return `<button class="filtro c-${filtro}${n ? '' : ' filtro--vacio'}" type="button" data-sub="${id}" aria-pressed="${(sub || '') === id}">${nombre} <small>${n}</small></button>`;
+      }).join('');
     }
-    function tarjeta(p, i, conDestacados) {
+    function tarjeta(p, i) {
       const clases = ['proyecto', 'c-' + p.area];
-      if (conDestacados && p.destacado) clases.push('proyecto--destacado');
       if (p.vertical) clases.push('proyecto--vertical');
       if (p.privado) clases.push('proyecto--privado');
       else if (!p.portada) clases.push('proyecto--pendiente');
@@ -143,11 +159,14 @@
         + `<div><h3>${esc(p.tituloCorto || p.titulo)}</h3><span class="proyecto-meta">${esc(p.tipo)}${p.anio ? ' · ' + p.anio : ''}${p.pendiente && p.portada ? ' · ' + esc(p.pendiente) : ''}</span></div></a>`;
     }
     function pintarProyectos() {
-      const lista = D.proyectos.filter((p) => (filtro === 'todo' || esDe(p, filtro)) && (!sub || p.sub === sub));
-      $('#lista-proyectos').innerHTML = lista.map((p, i) => tarjeta(p, i, filtro === 'todo')).join('');
+      const lista = D.proyectos.filter((p) => (filtro === 'todo' || esDe(p, filtro)) && (!sub || subsDe(p).includes(sub)));
+      const nombreSub = sub ? ' · ' + D.subareas[filtro][sub] : '';
+      $('#lista-proyectos').innerHTML = lista.length
+        ? lista.map((p, i) => tarjeta(p, i)).join('')
+        : `<p class="proyectos-vacio">Todavía no hay proyectos en ${esc(D.subareas[filtro][sub])}. Se suman cuando me pases el material.</p>`;
       $('#titulo-proyectos').innerHTML = filtro === 'todo'
         ? 'Todo lo que he hecho, <em>por áreas.</em>'
-        : `${D.areas[filtro].nombre}: <em>${plural(lista.length, 'proyecto', 'proyectos')}.</em>`;
+        : `${D.areas[filtro].nombre}${esc(nombreSub)}: <em>${plural(lista.length, 'proyecto', 'proyectos')}.</em>`;
     }
     function elegir(id, irAProyectos) {
       filtro = id;
@@ -171,10 +190,12 @@
     $('#lista-experiencia').innerHTML = D.experiencia.map((x, i) => `<li data-revelar style="--i:${i}">`
       + `<div><strong>${esc(x.lugar)}</strong><span>${esc(x.rol)}</span></div>`
       + `<p>${esc(x.detalle)}</p>`
-      + (x.fechas ? `<span class="fechas">${esc(x.fechas)}</span>` : '<span class="fechas fechas--pendiente">Fechas por confirmar</span>')
+      + `<span class="fechas">${esc(x.fechas)}</span>`
       + '</li>').join('');
-    $('#lista-premios').innerHTML = D.premios.map((p, i) => `<li class="premio c-${p.area}" data-revelar style="--i:${i}"><span class="premio-icono">${icono('premio')}</span><div><strong>${esc(p.titulo)} · ${esc(p.detalle)}</strong><span>${esc(p.texto)}</span></div></li>`).join('');
-    $('#lista-redes').innerHTML = D.redes.map((r) => `<li><a href="${r.url}" target="_blank" rel="noopener"><strong>${esc(r.nombre)}</strong><span>${esc(r.usuario)} ↗</span></a></li>`).join('');
+    $('#lista-premios').innerHTML = D.premios.map((p, i) => `<li class="premio c-${p.area}" data-revelar style="--i:${i}"><span class="premio-icono">${icono('premio')}</span><div><strong>${esc(p.titulo)} · ${esc(p.detalle)}</strong>${p.texto ? `<span>${esc(p.texto)}</span>` : ''}</div></li>`).join('');
+    $('#lista-redes').innerHTML = D.redes.map((r) => (r.url
+      ? `<li><a href="${r.url}" target="_blank" rel="noopener"><strong>${esc(r.nombre)}</strong><span>${esc(r.usuario)} ↗</span></a></li>`
+      : `<li><span class="red-pendiente"><strong>${esc(r.nombre)}</strong><span>${esc(r.usuario)}</span></span></li>`)).join('');
 
     iniciarPortada(() => filtro);
     iniciarContacto();
@@ -211,30 +232,25 @@
     const angosta = matchMedia('(max-aspect-ratio: 3/4)');
 
     // Variables de posición para las dos versiones; el CSS elige cuál usar.
-    const caja = (o, r, texto) => {
-      const [x, y, w, h] = r;
+    // La palabra se mide desde la esquina del bloque; con 'der' se alinea por la derecha.
+    const vars = (area) => ['horizontal', 'vertical'].map((o) => {
+      const { franja: [x, y, w, h], texto: [tx, ty, alinear] } = P[o][area];
       const k = o[0];
-      return `--${k}x:${x}%;--${k}y:${y}%;--${k}w:${w}%;--${k}h:${h}%`
-        + (texto ? `;--${k}tx:${((texto[0] - x) / w) * 100}%;--${k}ty:${((texto[1] - y) / h) * 100}%` : '');
-    };
-    const vars = (area) => ['horizontal', 'vertical'].map((o) => caja(o, P[o][area].franja, P[o][area].texto)).join(';');
-    // Donde se cruzan dos franjas sale la mezcla, con los colores de su animación.
-    const cruce = (o, a, b) => {
-      const [ax, ay, aw, ah] = P[o][a].franja;
-      const [bx, by, bw, bh] = P[o][b].franja;
-      const x = Math.max(ax, bx);
-      const y = Math.max(ay, by);
-      return [x, y, Math.max(0, Math.min(ax + aw, bx + bw) - x), Math.max(0, Math.min(ay + ah, by + bh) - y)];
-    };
-    const CRUCES = [['diseno', 'animacion', 'verde'], ['animacion', 'cine', 'rojo'], ['diseno', 'cine', 'morado']];
+      return `--${k}x:${x}%;--${k}y:${y}%;--${k}w:${w}%;--${k}h:${h}%;--${k}tx:${((tx - x) / w) * 100}%;--${k}ty:${((ty - y) / h) * 100}%;--${k}ta:${alinear === 'der' ? '-100%' : '0%'}`;
+    }).join(';');
+    const derecha = (area) => P.horizontal[area].texto[2] === 'der' ? ' franja--der' : '';
 
+    // Primero la columna amarilla, encima la franja (azul, rosado) y el negro con su firma.
     lienzo.insertAdjacentHTML('afterbegin', '<div class="mezcla" aria-hidden="true">'
-      + AREAS.slice(0, 3).map((a) => `<span class="mezcla-franja mezcla--${a}" style="${vars(a)}"></span>`).join('')
-      + CRUCES.map(([a, b, color]) => `<span class="mezcla-franja mezcla-cruce mezcla--${color}" style="${['horizontal', 'vertical'].map((o) => caja(o, cruce(o, a, b))).join(';')}"></span>`).join('')
+      + ['animacion', 'diseno', 'cine'].map((a) => `<span class="mezcla-franja mezcla--${a}" style="${vars(a)}"></span>`).join('')
       + `<span class="mezcla-franja mezcla--contenido" style="${vars('contenido')}"><img src="img/marca/firma-blanca.png" alt="" /></span>`
       + '</div>');
-    $('#franjas').innerHTML = AREAS.map((a) => `<a class="franja franja--${a}" href="#proyectos" data-ir-area="${a}" data-area="${a}" aria-label="${D.areas[a].nombre}" style="${vars(a)}">`
+    $('#franjas').innerHTML = AREAS.map((a) => `<a class="franja franja--${a}${derecha(a)}" href="#proyectos" data-ir-area="${a}" data-area="${a}" aria-label="${D.areas[a].nombre}" style="${vars(a)}">`
       + `<span class="franja-texto"><span class="franja-palabra" aria-hidden="true">${NOMBRES[a]}</span></span></a>`).join('');
+    // Su frase va en lo blanco, donde ella la puso.
+    const [hx, hy, hw] = P.horizontal.titular;
+    const [vx, vy, vw] = P.vertical.titular;
+    $('#titular').style.cssText = `--hx:${hx}%;--hy:${hy}%;--hw:${hw}%;--vx:${vx}%;--vy:${vy}%;--vw:${vw}%`;
     const palabras = $$('.franja-palabra');
 
     // Pasar por una franja adelanta su color en toda la web.
@@ -278,7 +294,7 @@
         video.play().catch(() => { if (video.readyState >= 1) alFinal(); else video.addEventListener('loadedmetadata', alFinal, { once: true }); });
         return;
       }
-      // Sin video: sus personajes, luego entran las franjas y se mezclan.
+      // Sin video: sus personajes, luego entran los bloques y su frase.
       if (reducido) { escenario.classList.add('lista'); return; }
       void escenario.offsetWidth;
       escenario.classList.add('anima');

@@ -14,12 +14,13 @@
 </head>
 <body data-pagina="inicio" data-area="todo">
   <main>
-    <!-- Portada: su animación de franjas. Cada franja lleva a su área. -->
+    <!-- Portada: su diseño de bloques (24 nov). Cada bloque lleva a su área. -->
     <section class="portada" aria-label="Portada">
       <div class="escenario" id="escenario">
         <div class="lienzo" id="lienzo">
           <div class="intro" aria-hidden="true"><img src="img/marca/personajes.png" alt="" /></div>
           <nav class="franjas" id="franjas" aria-label="Áreas"></nav>
+          <h1 class="titular" id="titular">Un mundo lleno de historias, <br />infinitas formas de contarlas.</h1>
         </div>
         <button class="repetir" type="button" id="repetir" aria-label="Ver la animación otra vez"></button>
       </div>
@@ -28,7 +29,7 @@
     <section class="presentacion">
       <div class="caja">
         <div class="presentacion-fila">
-          <h1 class="saludo">Hola, soy <strong>Alejandra Briceño</strong>, comunicadora visual.</h1>
+          <h2 class="saludo">Hola, soy <strong>Alejandra Briceño</strong>, comunicadora visual.</h2>
           <div>
             <p class="hero-bajada">Cada color es un área: <b class="t-azul">azul</b> diseño, <b class="t-amarillo">amarillo</b> animación y <b class="t-rosado">rosado</b> cine. Donde se cruzan los tres sale el negro: el contenido, donde todo se junta.</p>
             <div class="acciones">
@@ -54,10 +55,10 @@
           <p>Comunicadora visual de Caracas. Diseño identidades y redes para marcas, animo, y hago cine animado: Raíces, mi corto, tuvo una Mención Especial en Cortoscopio 2023.</p>
           <p>He trabajado con la agencia Debar Inc., como diseñadora in-house en La Cocina Pickleball y por mi cuenta, con marcas como Cetaphil, Churromania y Cones Group.</p>
           <div class="sobre-datos">
-            <div>
-              <h3>Programas</h3>
+            <details class="desplegable">
+              <summary id="desplegar-programas"><h3>Programas</h3> <span class="cuenta" id="cuenta-habilidades"></span></summary>
               <ul class="habilidades" id="lista-habilidades"></ul>
-            </div>
+            </details>
             <div>
               <h3>Idiomas</h3>
               <ul class="idiomas" id="lista-idiomas"></ul>

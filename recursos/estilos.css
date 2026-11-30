@@ -75,23 +75,36 @@ p { margin: 0; }
 .cabecera .caja { display: flex; align-items: center; gap: 28px; height: var(--alto-cabecera); }
 .logo { display: block; flex: none; }
 .logo img { height: 46px; width: auto; }
-.menu { display: flex; gap: 26px; margin-left: auto; }
+.menu { display: flex; gap: 26px; margin-left: 14px; }
 .menu a { font-size: 15px; font-weight: 500; text-decoration: none; position: relative; }
 .menu a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--acento); transform: scaleX(0); transition: transform .25s, background-color .4s; }
 .menu a:hover::after { transform: scaleX(1); }
+.menu-hablemos { display: none; }
 .menu-movil { display: none; place-items: center; width: 44px; height: 44px; margin-left: auto; border: 0; border-radius: 12px; background: var(--tinta); color: #fff; cursor: pointer; }
+/* En la portada la cabecera va encima de lo blanco, sin fondo ni línea que la
+   separe (24 nov: "que sea integrado y no quede esa línea blanca"). Al bajar
+   toma fondo y línea para seguir a mano. */
+.cabecera--integrada {
+  margin-bottom: calc(-1 * (var(--alto-cabecera) + 3px)); background: transparent; border-bottom-color: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none; transition: background-color .3s, border-color .3s;
+}
+.cabecera--integrada.cabecera--solida {
+  background: color-mix(in srgb, var(--fondo) 86%, transparent); border-bottom-color: var(--acento);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+/* Le gusta el botón azul de Hablemos: azul también cuando no hay área elegida. */
+body[data-area="todo"] .cabecera .boton--acento { background: var(--azul); color: #fff; }
 
-/* ── Portada: su animación de franjas ──
-   El escenario ocupa el ancho y el alto de la pantalla. Adentro, el lienzo tiene
-   la proporción de su video (16:9, o 9:16 en pantallas angostas) y lo cubre como
-   object-fit: cover, así las franjas clicables quedan siempre sobre las de su
-   video. Sin video, el lienzo dibuja las franjas y sus cruces con los colores
-   de su animación: azul + amarillo dan verde, amarillo + rosado rojo, y las
-   tres, negro. */
+/* ── Portada: su diseño de bloques (24 nov) ──
+   El escenario ocupa el ancho y el alto de la pantalla, debajo de la cabecera
+   integrada. Adentro, el lienzo tiene la proporción de su video (16:9, o 9:16 en
+   pantallas angostas) y lo cubre como object-fit: cover, así los bloques
+   clicables quedan siempre sobre los de su video. Sin video, el lienzo dibuja
+   su diseño: la columna amarilla y la franja azul, negra y rosada. */
 .portada { position: relative; }
 .escenario {
   --ancho: 16; --alto: 9;
-  position: relative; height: min(56.25vw, calc(100svh - var(--alto-cabecera))); overflow: hidden;
+  position: relative; height: min(56.25vw, calc(100svh - 34px)); overflow: hidden;
   container-type: size; background: #f7f6f4;
 }
 .lienzo {
@@ -105,11 +118,8 @@ p { margin: 0; }
 .mezcla--diseno { background: var(--azul); }
 .mezcla--animacion { background: var(--amarillo); }
 .mezcla--cine { background: var(--rosado); }
-.mezcla--verde { background: #3f9142; }
-.mezcla--rojo { background: #e0301e; }
-.mezcla--morado { background: #2b2d6e; }
 .mezcla--contenido { background: #111; }
-.mezcla--contenido img { position: absolute; left: 50%; top: 8%; width: auto; height: 60%; max-width: 86%; object-fit: contain; transform: translateX(-50%); }
+.mezcla--contenido img { position: absolute; left: 50%; top: 20%; width: 72%; height: auto; max-height: 50%; object-fit: contain; transform: translateX(-50%); }
 .escenario.con-video .mezcla { display: none; }
 /* Al pasar por una franja, las otras se aclaran para que se vea entera. */
 .escenario[data-encima] .mezcla-franja { opacity: .28; }
@@ -118,16 +128,22 @@ p { margin: 0; }
 .escenario[data-encima="cine"] .mezcla--cine,
 .escenario[data-encima="contenido"] .mezcla-franja { opacity: 1; }
 .franja { display: block; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.franja--animacion { color: #111; }
 .franja:focus-visible { outline: 4px solid #111; outline-offset: -4px; border-radius: 0; }
 .franja-texto {
-  position: absolute; left: var(--htx); top: var(--hty); display: inline-flex; align-items: center; gap: .3em;
+  position: absolute; left: var(--htx); top: var(--hty); translate: var(--hta) 0;
   font-size: 3.4cqw; font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; transition: transform .25s;
 }
-.franja--contenido .franja-texto { font-size: 1.5cqw; font-weight: 600; letter-spacing: .02em; opacity: .85; }
-.franja-texto::after { content: '→'; font-weight: 500; opacity: 0; transform: translateX(-.3em); transition: opacity .25s, transform .25s; }
-.franja:hover .franja-texto, .franja:focus-visible .franja-texto { transform: translateX(.25em); }
+/* La flechita sale al lado sin mover la palabra; en "diseño" (alineada a la derecha) sale a la izquierda. */
+.franja-texto::after { content: '→'; position: absolute; left: 100%; margin-left: .25em; font-weight: 500; opacity: 0; transform: translateX(-.3em); transition: opacity .25s, transform .25s; }
+.franja--der .franja-texto::after { left: auto; right: 100%; margin: 0 .25em 0 0; }
+.franja:not(.franja--der):hover .franja-texto, .franja:not(.franja--der):focus-visible .franja-texto { transform: translateX(.2em); }
 .franja:hover .franja-texto::after, .franja:focus-visible .franja-texto::after { opacity: 1; transform: none; }
+/* Su frase, en lo blanco de arriba a la izquierda. */
+.titular {
+  position: absolute; left: var(--hx); top: var(--hy); width: var(--hw); z-index: 1; margin: 0;
+  font-size: 3.1cqw; font-weight: 700; line-height: 1.12; letter-spacing: -0.015em; color: #2a2a2a;
+}
+.escenario.con-video:not(.lista) .titular { opacity: 0; }
 /* Con video, las palabras aparecen cuando su animación termina. */
 .escenario.con-video:not(.lista) .franja-texto { opacity: 0; }
 .repetir {
@@ -154,28 +170,29 @@ p { margin: 0; }
   78% { opacity: 1; transform: scale(1.02); }
   100% { visibility: hidden; opacity: 0; transform: scale(1.03); }
 }
-.escenario.anima .mezcla--diseno { animation: entra-derecha .75s 2.05s cubic-bezier(.2, .9, .25, 1) backwards; }
-.escenario.anima .mezcla--cine { animation: entra-abajo .75s 2.35s cubic-bezier(.2, .9, .25, 1) backwards; }
-.escenario.anima .mezcla--animacion { animation: entra-izquierda .75s 2.6s cubic-bezier(.2, .9, .25, 1) backwards; }
-.escenario.anima .mezcla-cruce { animation: aparece .3s 3.15s ease backwards; }
-.escenario.anima .mezcla--contenido { animation: aparece .4s 3.3s ease backwards; }
+.escenario.anima .mezcla--animacion { animation: entra-arriba .75s 2.05s cubic-bezier(.2, .9, .25, 1) backwards; }
+.escenario.anima .mezcla--diseno { animation: entra-izquierda .75s 2.35s cubic-bezier(.2, .9, .25, 1) backwards; }
+.escenario.anima .mezcla--cine { animation: entra-derecha .75s 2.55s cubic-bezier(.2, .9, .25, 1) backwards; }
+.escenario.anima .mezcla--contenido { animation: aparece .4s 3.1s ease backwards; }
+.escenario.anima .titular { animation: sube .7s 3.3s cubic-bezier(.2, .8, .2, 1) backwards; }
 .escenario.anima .mezcla--contenido img {
   -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%); mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
   -webkit-mask-size: 240% 100%; mask-size: 240% 100%; animation: escribir 1.2s 3.5s ease-in-out backwards;
 }
 @keyframes entra-derecha { from { transform: translateX(105%); } }
 @keyframes entra-izquierda { from { transform: translateX(-105%); } }
-@keyframes entra-abajo { from { transform: translateY(105%); } }
+@keyframes entra-arriba { from { transform: translateY(-105%); } }
+@keyframes sube { from { opacity: 0; transform: translateY(14px); } }
 @keyframes aparece { from { opacity: 0; } }
 .escenario.anima .franja-texto { animation: aparece .3s 2.9s backwards; }
 .escenario.anima .tira { animation: rodar var(--dur, 900ms) calc(var(--d, 0ms) + 2900ms) cubic-bezier(.25, .9, .3, 1.12) backwards; }
 
 /* Pantallas angostas: su versión vertical. */
 @media (max-aspect-ratio: 3/4) {
-  .escenario { --ancho: 9; --alto: 16; height: min(177.78vw, calc(100svh - var(--alto-cabecera))); }
+  .escenario { --ancho: 9; --alto: 16; height: min(177.78vw, calc(100svh - 34px)); }
   .mezcla-franja, .franja { left: var(--vx); top: var(--vy); width: var(--vw); height: var(--vh); }
-  .franja-texto { left: var(--vtx); top: var(--vty); font-size: 7.2cqw; }
-  .franja--contenido .franja-texto { font-size: 3.4cqw; }
+  .franja-texto { left: var(--vtx); top: var(--vty); translate: var(--vta) 0; font-size: 5.3cqw; }
+  .titular { left: var(--vx); top: var(--vy); width: var(--vw); font-size: 6.2cqw; }
 }
 
 /* Rodillos de tragamonedas en las palabras de las franjas */
@@ -256,12 +273,13 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .filtro[aria-pressed="true"]::before { background: currentColor; }
 .subfiltros .filtro { padding: 7px 14px; font-size: 14px; }
 .subfiltros .filtro::before { display: none; }
-.proyectos { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: 22px; }
+.subfiltros small { font-size: 12px; font-weight: 600; opacity: .6; }
+.subfiltros .filtro--vacio { border-style: dashed; color: var(--gris); }
+.proyectos-vacio { grid-column: 1 / -1; padding: 46px 24px; border: 2px dashed var(--linea); border-radius: var(--radio); color: var(--gris); text-align: center; }
+.proyectos { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-flow: dense; gap: 20px; }
 .proyecto { position: relative; display: flex; flex-direction: column; gap: 14px; text-decoration: none; animation: entrar .45s both; }
-.proyecto--destacado { grid-column: span 2; }
 @keyframes entrar { from { opacity: 0; transform: translateY(14px); } }
 .proyecto-img { position: relative; overflow: hidden; border-radius: var(--radio); background: #e5e2df; aspect-ratio: 808 / 632; }
-.proyecto--destacado .proyecto-img { aspect-ratio: 16 / 9; }
 .proyecto-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
 .proyecto--vertical .proyecto-img img { object-position: center 30%; }
 .proyecto:hover .proyecto-img img { transform: scale(1.05); }
@@ -274,15 +292,16 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .proyecto-etiqueta { padding: 5px 12px; border-radius: 999px; background: var(--c); color: var(--c-texto); font-size: 12.5px; font-weight: 700; }
 .proyecto-etiqueta.c-contenido { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5); }
 .proyecto-premio { position: absolute; top: 14px; right: 14px; z-index: 1; padding: 5px 12px; border-radius: 999px; background: #fff; color: var(--tinta); font-size: 12.5px; font-weight: 700; }
-.proyecto h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
-.proyecto-meta { font-size: 14.5px; color: var(--gris); }
+.proyecto { gap: 12px; }
+.proyecto h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
+.proyecto-meta { font-size: 14px; color: var(--gris); }
 .proyecto--pendiente .proyecto-img {
   display: grid; place-items: center; align-content: center; gap: 10px; padding: 20px; border: 2px dashed var(--linea); background: var(--fondo); text-align: center;
 }
-.proyecto--pendiente .marca-colab { font-size: clamp(30px, 3.4vw, 44px); font-weight: 800; letter-spacing: -0.03em; }
+.proyecto--pendiente .marca-colab { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; letter-spacing: -0.03em; }
 .proyecto--pendiente .proyecto-img::after { content: none; }
 .proyecto--privado .proyecto-img { display: grid; place-items: center; align-content: center; gap: 12px; padding: 20px; background: #111; color: #fff; text-align: center; }
-.proyecto--privado .marca-colab { font-size: clamp(30px, 3.4vw, 44px); font-weight: 800; letter-spacing: -0.03em; }
+.proyecto--privado .marca-colab { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; letter-spacing: -0.03em; }
 .proyecto--privado .pendiente { background: #fff; color: #111; }
 .proyecto--privado .proyecto-img::after { content: 'Pedir acceso →'; }
 .candado { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--azul); color: #fff; }
@@ -323,16 +342,21 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .sello-idiomas span { opacity: .6; }
 .sobre-datos { display: grid; grid-template-columns: 1.4fr 1fr; gap: 36px; margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, .18); }
 .sobre-datos h3 { margin-bottom: 14px; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--amarillo); }
-.habilidades, .idiomas { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.habilidades li { display: grid; grid-template-columns: 1fr auto 9.5em; gap: 14px; align-items: center; font-size: 16px; }
-.habilidades small { font-size: 13.5px; color: rgba(255, 255, 255, .6); }
-.nivel { display: flex; gap: 5px; }
-.nivel i { width: 22px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); }
-.nivel i.lleno { background: var(--amarillo); }
-.sin-nivel .nivel i { background: none; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); }
-.sin-nivel small { font-style: italic; }
-.idiomas { display: flex; flex-wrap: wrap; gap: 8px; }
+.desplegable summary {
+  display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 18px; border: 1.5px solid rgba(255, 255, 255, .3);
+  border-radius: 999px; list-style: none; cursor: pointer; transition: border-color .2s, background-color .2s;
+}
+.desplegable summary::-webkit-details-marker { display: none; }
+.desplegable summary:hover { border-color: var(--amarillo); }
+.desplegable summary h3 { margin: 0; }
+.desplegable summary .cuenta { font-size: 13px; color: rgba(255, 255, 255, .6); }
+.desplegable summary .icono { width: 20px; height: 20px; color: var(--amarillo); transition: transform .25s; }
+.desplegable[open] summary .icono { transform: rotate(180deg); }
+.habilidades, .idiomas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.habilidades { margin-top: 16px; }
+.habilidades li { padding: 7px 14px; border: 1.5px solid rgba(255, 255, 255, .25); border-radius: 999px; font-size: 15px; }
 .idiomas li { padding: 7px 15px; border-radius: 999px; background: #fff; color: #111; font-size: 15px; font-weight: 600; }
+.idiomas li span { margin-left: 4px; font-weight: 500; color: var(--gris); }
 
 /* Contacto */
 .contacto-grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
@@ -347,6 +371,7 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .redes a:hover { border-color: var(--acento); transform: translateX(4px); }
 .redes strong { font-weight: 600; }
 .redes span { color: var(--gris); font-size: 15px; }
+.red-pendiente { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border: 2px dashed var(--linea); border-radius: 16px; }
 .formulario { display: grid; gap: 18px; padding: 30px; border-radius: 26px; background: #fff; box-shadow: 0 24px 50px rgba(0, 0, 0, .08); }
 .campo { display: grid; gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .campo legend, .etiqueta { padding: 0; font-size: 14px; font-weight: 600; }
@@ -444,10 +469,15 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 [data-revelar].visible { opacity: 1; transform: none; }
 
 /* ── Adaptación ── */
+@media (max-width: 1200px) {
+  .proyectos { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 1000px) {
   .menu { position: absolute; top: 100%; left: 0; right: 0; display: none; flex-direction: column; gap: 0; padding: 8px 28px 20px; background: var(--fondo); border-bottom: 3px solid var(--acento); }
   .menu.abierto { display: flex; }
+  .menu { margin-left: 0; }
   .menu a { padding: 13px 0; border-bottom: 1px solid var(--linea); }
+  .menu .menu-hablemos { display: block; font-weight: 700; color: var(--azul); }
   .menu-movil { display: grid; }
   .cabecera .boton { display: none; }
   .areas { grid-template-columns: 1fr 1fr; }
@@ -468,12 +498,20 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 }
 @media (max-width: 560px) {
   .presentacion { padding-top: 40px; }
-  .habilidades li { grid-template-columns: 1fr auto; }
-  .habilidades small { grid-column: 1 / -1; margin-top: -8px; }
   .logo img { height: 38px; }
-  .areas, .proyectos, .fila-2 { grid-template-columns: 1fr; }
-  .proyecto--destacado { grid-column: auto; }
-  .proyecto--destacado .proyecto-img { aspect-ratio: 808 / 632; }
+  .areas, .fila-2 { grid-template-columns: 1fr; }
+  /* En el celular también van más chicos: dos por fila. */
+  .proyectos { gap: 18px 12px; }
+  .proyecto h3 { font-size: 15.5px; }
+  .proyecto-meta { font-size: 13px; }
+  .proyecto-etiquetas { top: 8px; left: 8px; gap: 4px; }
+  .proyecto-etiqueta, .proyecto-premio { padding: 3px 8px; font-size: 11px; }
+  .proyecto-premio { top: auto; bottom: 8px; right: 8px; }
+  .proyecto--pendiente .proyecto-img, .proyecto--privado .proyecto-img { gap: 6px; padding: 34px 10px 10px; }
+  .proyecto--pendiente .marca-colab, .proyecto--privado .marca-colab { font-size: 18px; }
+  .pendiente { padding: 3px 8px; font-size: 11px; }
+  .candado { width: 38px; height: 38px; }
+  .candado .icono { width: 20px; height: 20px; }
   .area { min-height: 0; }
   .formulario { padding: 22px; }
   .pie .caja { grid-template-columns: 1fr; justify-items: center; text-align: center; }
