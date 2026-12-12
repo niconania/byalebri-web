@@ -155,7 +155,8 @@
       else if (!p.portada) clases.push('proyecto--pendiente');
       let media;
       if (p.privado) media = `<span class="candado">${icono('candado')}</span><span class="marca-colab">${esc(p.titulo)}</span><span class="pendiente">Proyecto privado · con clave</span>`;
-      else if (p.portada) media = `<img src="${img(p.portada)}" alt="" loading="lazy" />`;
+      // "encuadre" centra lo importante de una portada vertical (11 dic: the 1, Golden…).
+      else if (p.portada) media = `<img src="${img(p.portada)}" alt="" loading="lazy"${p.encuadre ? ` style="object-position:${p.encuadre}"` : ''} />`;
       else media = `<span class="marca-colab">${esc(p.titulo)}</span><span class="pendiente">${esc(p.pendiente || p.marca)}</span>`;
       const chips = areasDe(p).map((a) => `<span class="proyecto-etiqueta c-${a}">${D.areas[a].nombre}</span>`).join('');
       return `<a class="${clases.join(' ')}" href="proyecto.html?p=${p.id}" style="animation-delay:${Math.min(i, 8) * 50}ms">`
@@ -332,9 +333,28 @@
       tiempos.push(setTimeout(() => escenario.classList.remove('anima'), 2900));
     }
 
+    // 11 dic: en pantallas anchas y bajas (como su laptop) el video se recorta
+    // arriba y abajo y las palabras de abajo quedaban cortadas. Si una palabra no
+    // cabe en lo que se ve, sube dentro de su franja, con el mismo aire debajo.
+    const ajustarPalabras = () => {
+      const o = orientacion();
+      const e = escenario.getBoundingClientRect();
+      const l = lienzo.getBoundingClientRect();
+      if (!l.height) return;
+      const visible = Math.min(1, (e.bottom - l.top) / l.height) * 100; // hasta dónde se ve, en % del lienzo
+      $$('.franja').forEach((f) => {
+        const { franja: [, y, , h], texto: [, ty] } = P[o][f.dataset.area];
+        const alto = ($('.franja-texto', f).getBoundingClientRect().height / l.height) * 100;
+        const arriba = Math.min(ty, visible - alto * 1.5);
+        f.style.setProperty(`--${o[0]}ty`, `${((arriba - y) / h) * 100}%`);
+      });
+    };
+    new ResizeObserver(ajustarPalabras).observe(escenario);
+    document.fonts?.ready.then(ajustarPalabras);
+
     if (video) {
       cargarVideo();
-      angosta.addEventListener('change', () => { cargarVideo(); entrar(); });
+      angosta.addEventListener('change', () => { cargarVideo(); entrar(); ajustarPalabras(); });
     }
     $('#repetir').innerHTML = icono('repetir');
     $('#repetir').addEventListener('click', entrar);
@@ -430,10 +450,11 @@
     };
     const ampliable = (k, i, perezosa = true) => `<button class="ampliar" type="button" data-visor="${k}" data-i="${i}" aria-label="Ver la imagen ${i + 1} en grande">${lamina(grupos[k][i], i, perezosa)}</button>`;
     // Carrusel: una fila que se desliza, con flechas; cada imagen abre el visor.
-    const carrusel = (k, desde = 0) => {
+    // "carrusel--posts" (11 dic, redes): publicaciones chiquitas, seis por fila.
+    const carrusel = (k, desde = 0, clase = '') => {
       const n = grupos[k].length - desde;
       if (n <= 0) return '';
-      return `<div class="carrusel${n === 1 ? ' carrusel--uno' : ''}"><div class="carrusel-pista">${grupos[k].slice(desde).map((_, j) => ampliable(k, desde + j)).join('')}</div>`
+      return `<div class="carrusel${n === 1 && !clase ? ' carrusel--uno' : ''}${clase ? ' ' + clase : ''}"><div class="carrusel-pista">${grupos[k].slice(desde).map((_, j) => ampliable(k, desde + j)).join('')}</div>`
         + (n > 1 ? `<button class="carrusel-boton carrusel-boton--atras" type="button" data-mover="-1" aria-label="Anteriores">${icono('atras')}</button><button class="carrusel-boton" type="button" data-mover="1" aria-label="Siguientes">${icono('flecha')}</button>` : '')
         + '</div>';
     };
@@ -442,19 +463,27 @@
       + `<img src="${img('ig/' + x.id + '.webp')}" alt="" loading="lazy" /><span>${esc(x.texto)}</span></button>`).join('')}${extra}</div>`;
     const pendiente = (titulo, texto) => `<div class="bloque-pendiente"><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></div>`;
 
+    // "youtube-lista" (11 dic, Quemadito): la lista de videos largos de un canal.
+    // YouTube la empieza por el más nuevo, así que se actualiza sola.
     const urlVideo = (v) => ({
       youtube: `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0`,
+      'youtube-lista': `https://www.youtube-nocookie.com/embed/videoseries?list=${v.id}&autoplay=1&rel=0`,
       behance: `https://www-ccv.adobe.io/v1/player/ccv/${v.id}/embed?api_key=behance1&bgcolor=%23191919&autoplay=true`,
       instagram: `https://www.instagram.com/p/${v.id}/embed/`,
     }[v.tipo]);
-    const portadaVideo = () => `<button class="reproductor-portada" type="button" data-reproducir aria-label="Reproducir el video"><img src="${img(p.portada)}" alt="" /><span class="boton-play">${icono('play')}</span></button>`;
+    const portadaVideo = () => `<button class="reproductor-portada" type="button" data-reproducir aria-label="Reproducir el video"><img src="${img(videos[0].poster || p.portada)}" alt="" />`
+      + `<span class="boton-play">${icono('play')}</span>${videos[0].titulo ? `<span class="reproductor-etiqueta">${esc(videos[0].titulo)}</span>` : ''}</button>`;
     const reproducir = () => {
       $('#reproductor').innerHTML = `<iframe src="${urlVideo(videos[actual])}" title="${esc(p.titulo)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
     };
+    // Un video suyo, servido desde la web (11 dic: la animación de Outline). Se
+    // reproduce solo, sin sonido y en bucle, salvo con movimiento reducido.
+    const videoArchivo = (v) => `<div class="reproductor reproductor--archivo"><video src="${v.src}"${v.poster ? ` poster="${img(v.poster)}"` : ''} controls muted playsinline loop preload="metadata"${reducido ? '' : ' autoplay'}></video></div>`;
     // Los videos de Instagram van verticales y se cargan directo (su reproductor
     // tiene su propio play); los de YouTube y Behance, al tocar la portada.
     const reproductor = () => {
       if (!videos.length) return '';
+      if (videos[0].tipo === 'archivo') return videoArchivo(videos[0]);
       if (videos[0].tipo === 'instagram') {
         return `<div class="reproductor reproductor--ig"><iframe src="${urlVideo(videos[0])}" title="${esc(p.titulo)} en Instagram" loading="lazy" allowfullscreen></iframe></div>`;
       }
@@ -494,21 +523,60 @@
     }
 
     // Identidad (4 dic): el texto a la izquierda; a la derecha sus dos primeras
-    // láminas tal cual y un carrusel con las demás. Debajo, lo demás que hizo
-    // para esa marca (redes, impresos y BTL…).
+    // láminas tal cual y un carrusel con las demás. 11 dic: arriba, a la altura de
+    // la etiqueta del área, una pestaña por cada trabajo para esa marca (identidad
+    // visual, redes sociales, impresos y BTL…); la elegida va del color del área y
+    // las otras solo delineadas, para no tener que bajar a buscarlas.
+    const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const pestanasDe = () => (p.pestanas || [
+      { titulo: p.pestana || 'Identidad visual', imagenes: p.imagenes },
+      ...(p.secciones || []),
+    ]).map((t) => ({ ...t, id: t.id || slug(t.titulo) }));
     function identidad() {
-      const k = p.imagenes ? grupo(p.imagenes) : null;
-      const secciones = (p.secciones || []).map((s) => {
-        const cuerpo = s.imagenes ? carrusel(grupo(s.imagenes)) : pendiente('Por agregar', s.pendiente);
-        return `<section class="seccion-marca"><h2 class="titulo-chico">${esc(s.titulo)}</h2>${cuerpo}</section>`;
-      }).join('');
+      const pestanas = pestanasDe();
+      const elegida = Math.max(0, pestanas.findIndex((t) => '#' + t.id === location.hash));
+      const panel = (t, i) => {
+        let cuerpo = t.video ? videoArchivo(t.video) : '';
+        if (t.imagenes) {
+          const k = grupo(t.imagenes);
+          const destacadas = t.destacadas ?? 2;
+          cuerpo += t.forma === 'grilla'
+            ? `<div class="identidad-grilla">${t.imagenes.map((_, j) => ampliable(k, j)).join('')}</div>`
+            : `<div class="identidad-primeras">${t.imagenes.slice(0, destacadas).map((_, j) => ampliable(k, j, i !== elegida)).join('')}</div>${carrusel(k, destacadas)}`;
+        }
+        if (t.pendiente || !cuerpo) cuerpo += pendiente('Por agregar', t.pendiente || 'Material por agregar');
+        return `<div class="panel-pestana" role="tabpanel" id="panel-${t.id}" aria-labelledby="pestana-${t.id}" tabindex="0"${i === elegida ? '' : ' hidden'}>${cuerpo}</div>`;
+      };
       return '<div class="caja"><div class="ficha-identidad">'
         + `<div class="identidad-texto">${etiquetas}<h1>${esc(p.titulo)}</h1>${meta}`
         +   `<p class="ficha-texto">${esc(p.texto)}</p>${procesoLista()}<div class="identidad-datos">${datos()}</div></div>`
         + '<div class="identidad-media">'
-        +   (k ? `<div class="identidad-primeras">${grupos[k].slice(0, 2).map((_, i) => ampliable(k, i, false)).join('')}</div>${carrusel(k, 2)}` : '')
-        +   secciones
+        +   `<div class="pestanas" role="tablist" aria-label="Lo que hice para ${esc(p.tituloCorto || p.titulo)}">${pestanas.map((t, i) => `<button class="pestana" type="button" role="tab" id="pestana-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === elegida}" tabindex="${i === elegida ? 0 : -1}" data-pestana="${t.id}">${esc(t.titulo)}</button>`).join('')}</div>`
+        +   pestanas.map(panel).join('')
         + '</div></div></div>';
+    }
+    // Las flechas de un carrusel se esconden si no hay más para ver o en las puntas.
+    const estadoCarrusel = (pista) => {
+      const c = pista.parentElement;
+      const max = pista.scrollWidth - pista.clientWidth;
+      c.classList.toggle('carrusel--quieto', max <= 2);
+      c.classList.toggle('carrusel--inicio', pista.scrollLeft <= 2);
+      c.classList.toggle('carrusel--final', pista.scrollLeft >= max - 2);
+    };
+    const carruseles = () => $$('.carrusel-pista').forEach(estadoCarrusel);
+    function elegirPestana(boton, enfocar = false) {
+      $$('.pestana').forEach((b) => {
+        const si = b === boton;
+        b.setAttribute('aria-selected', String(si));
+        b.tabIndex = si ? 0 : -1;
+        const panel = $('#' + b.getAttribute('aria-controls'));
+        panel.hidden = !si;
+        if (!si) $$('video', panel).forEach((v) => v.pause());
+        else if (!reducido) $$('video[autoplay]', panel).forEach((v) => v.play().catch(() => {}));
+      });
+      if (enfocar) boton.focus();
+      history.replaceState(null, '', '#' + boton.dataset.pestana);
+      carruseles();
     }
 
     // Al lado (4 dic, Outline): el título con lo que hizo al lado; a la izquierda
@@ -536,22 +604,38 @@
         + '</div>' + fotos + '</div>';
     }
 
-    // Marcas (4 dic, redes sociales): cada marca se despliega con su carrusel.
+    // Marcas (redes sociales). 11 dic: arriba, el título en dos líneas, el texto
+    // al lado y las herramientas al lado del texto; debajo, las marcas una al lado
+    // de la otra, y al tocar una se despliega una fila con sus publicaciones.
     function marcas() {
-      const filas = p.marcas.map((m, i) => {
+      const inicial = Math.max(0, p.marcas.findIndex((m) => m.imagenes)); // abierta: la primera con publicaciones
+      const botones = p.marcas.map((m, i) => `<button class="marca-boton" type="button" id="marca-${i}" aria-controls="marca-panel-${i}" aria-expanded="${i === inicial}" data-marca="${i}">`
+        + `<span class="marca-nombre">${esc(m.nombre)}</span><span class="marca-con">${m.privado ? icono('candado') : ''}${esc(m.con)}</span></button>`).join('');
+      const paneles = p.marcas.map((m, i) => {
         const ver = m.ver ? D.proyectos.find((x) => x.id === m.ver) : null;
         let cuerpo;
         if (m.privado) cuerpo = `<p class="marca-nota">${icono('candado')} Por contrato no se muestra en público.</p>`;
-        else if (m.imagenes) cuerpo = carrusel(grupo(m.imagenes));
+        else if (m.imagenes) cuerpo = carrusel(grupo(m.imagenes), 0, 'carrusel--posts');
         else cuerpo = pendiente('Por agregar', m.pendiente || 'Publicaciones por agregar');
-        const cuenta = m.privado ? 'Privado' : m.imagenes ? plural(m.imagenes.length, 'lámina', 'láminas') : 'Por agregar';
-        return `<details class="marca"${i === 0 ? ' open' : ''}><summary>`
-          + `<span class="marca-nombre">${esc(m.nombre)}</span><span class="marca-con">${esc(m.con)}</span><span class="marca-cuenta">${cuenta}</span>${icono('abajo')}</summary>`
-          + `<div class="marca-cuerpo">${cuerpo}${ver ? `<a class="marca-ver" href="proyecto.html?p=${ver.id}">${m.privado ? 'Pedir acceso' : 'Ver todo lo que hice para ' + esc(ver.tituloCorto || ver.titulo)} ${icono('flecha')}</a>` : ''}</div></details>`;
+        const enlace = ver ? `<a class="marca-ver" href="proyecto.html?p=${ver.id}${m.privado ? '' : '#redes-sociales'}">${m.privado ? 'Pedir acceso' : 'Ver todo lo que hice para ' + esc(ver.tituloCorto || ver.titulo)} ${icono('flecha')}</a>` : '';
+        return `<div class="marca-panel" id="marca-panel-${i}" role="region" aria-labelledby="marca-${i}"${i === inicial ? '' : ' hidden'}>${cuerpo}${enlace}</div>`;
       }).join('');
-      return `<div class="caja">${cabeza}`
-        + `<div class="ficha-grilla"><div><p class="ficha-texto">${esc(p.texto)}</p></div><aside class="ficha-lado">${datos()}</aside></div>`
-        + `<div class="marcas">${filas}</div></div>`;
+      const herramientas = p.herramientas ? `<aside class="marcas-herramientas"><h3>Herramientas</h3><div class="chips-herramientas">${p.herramientas.map((h) => `<span>${esc(h)}</span>`).join('')}</div></aside>` : '';
+      const behance = (p.enlaces || []).filter((e) => e.url).map((e) => `<a class="enlace-suave" href="${e.url}" target="_blank" rel="noopener">${esc(e.texto)} ${icono('externo')}</a>`).join('');
+      return '<div class="caja">'
+        + `<section class="ficha-cabeza ficha-cabeza--marcas">${etiquetas}`
+        +   `<div class="marcas-cabeza"><h1>${esc(p.titulo).split(' ').join('<br />')}</h1>`
+        +   `<div class="marcas-texto"><p class="ficha-texto">${esc(p.texto)}</p>${behance}</div>${herramientas}</div></section>`
+        + `<div class="marcas-grilla" style="--marcas:${p.marcas.length}">${botones}</div><div class="marcas-paneles">${paneles}</div></div>`;
+    }
+    function abrirMarca(boton) {
+      const abrir = boton.getAttribute('aria-expanded') !== 'true';
+      $$('.marca-boton').forEach((b) => {
+        const si = abrir && b === boton;
+        b.setAttribute('aria-expanded', String(si));
+        $('#' + b.getAttribute('aria-controls')).hidden = !si;
+      });
+      carruseles();
     }
 
     const contenido = { clasica, identidad, lado, marcas }[plantilla]();
@@ -575,10 +659,15 @@
         if (hash !== p.privado) { $('#error-clave').hidden = false; return; }
         sessionStorage.setItem(llave, hash);
         abrir();
+        carruseles();
       });
     } else {
       abrir();
     }
+
+    carruseles();
+    addEventListener('resize', carruseles);
+    document.addEventListener('scroll', (e) => { if (e.target.classList?.contains('carrusel-pista')) estadoCarrusel(e.target); }, true);
 
     /* Visor a pantalla completa: todas las imágenes del grupo, una debajo de
        otra, como la vista previa de un PDF en Drive. */
@@ -623,7 +712,21 @@
         const pista = $('.carrusel-pista', m.parentElement);
         pista.scrollBy({ left: Number(m.dataset.mover) * pista.clientWidth * 0.85, behavior: reducido ? 'auto' : 'smooth' });
       }
+      const pe = e.target.closest('[data-pestana]');
+      if (pe) elegirPestana(pe);
+      const ma = e.target.closest('[data-marca]');
+      if (ma) abrirMarca(ma);
       if (e.target.classList?.contains('visor-pista')) e.target.closest('dialog').close(); // toque fuera de las imágenes
+    });
+    // Con el teclado, las flechas pasan de una pestaña a otra.
+    document.addEventListener('keydown', (e) => {
+      const actual = e.target.closest?.('[data-pestana]');
+      if (!actual || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const todas = $$('.pestana');
+      const i = todas.indexOf(actual);
+      const j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: todas.length - 1 }[e.key];
+      e.preventDefault();
+      elegirPestana(todas[(j + todas.length) % todas.length], true);
     });
   }
 

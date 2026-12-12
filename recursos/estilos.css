@@ -273,7 +273,8 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .subfiltros small { font-size: 12px; font-weight: 600; opacity: .6; }
 .subfiltros .filtro--vacio { border-style: dashed; color: var(--gris); }
 .proyectos-vacio { grid-column: 1 / -1; padding: 46px 24px; border: 2px dashed var(--linea); border-radius: var(--radio); color: var(--gris); text-align: center; }
-.proyectos { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-flow: dense; gap: 20px; }
+/* 11 dic: cinco por fila en computadora ("los cuadrados están muy grandes"). */
+.proyectos { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-flow: dense; gap: 22px 18px; }
 .proyecto { position: relative; display: flex; flex-direction: column; gap: 14px; text-decoration: none; animation: entrar .45s both; }
 @keyframes entrar { from { opacity: 0; transform: translateY(14px); } }
 .proyecto-img { position: relative; overflow: hidden; border-radius: var(--radio); background: #e5e2df; aspect-ratio: 808 / 632; }
@@ -288,9 +289,12 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .proyecto-etiquetas { position: absolute; top: 14px; left: 14px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; }
 .proyecto-etiqueta { padding: 5px 12px; border-radius: 999px; background: var(--c); color: var(--c-texto); font-size: 12.5px; font-weight: 700; }
 .proyecto-etiqueta.c-contenido { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5); }
-.proyecto-premio { position: absolute; top: 14px; right: 14px; z-index: 1; padding: 5px 12px; border-radius: 999px; background: #fff; color: var(--tinta); font-size: 12.5px; font-weight: 700; }
+.proyecto-premio { position: absolute; bottom: 14px; right: 14px; z-index: 1; padding: 5px 12px; border-radius: 999px; background: #fff; color: var(--tinta); font-size: 12.5px; font-weight: 700; }
 .proyecto { gap: 12px; }
-.proyecto h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
+.proyecto h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+/* En tarjetas chicas el premio se aparta cuando sale "Ver proyecto". */
+.proyecto-premio { transition: opacity .25s; }
+.proyecto:hover .proyecto-premio { opacity: 0; }
 .proyecto-meta { font-size: 14px; color: var(--gris); }
 .proyecto--pendiente .proyecto-img {
   display: grid; place-items: center; align-content: center; gap: 10px; padding: 20px; border: 2px dashed var(--linea); background: var(--fondo); text-align: center;
@@ -349,9 +353,12 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .premio div span { display: block; margin-top: 4px; font-size: 15px; color: var(--gris); }
 
 /* Sobre mí */
-.sobre-grilla { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: center; }
+/* 11 dic: menos aire arriba de "Sobre mí" y debajo de Programas: la foto, más chica
+   y recortada, mide lo mismo que el texto. */
+#sobre-mi { padding: 72px 0; }
+.sobre-grilla { display: grid; grid-template-columns: minmax(0, 330px) 1fr; gap: 64px; align-items: center; }
 .sobre-foto { position: relative; margin: 0; }
-.sobre-foto img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radio); }
+.sobre-foto img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; border-radius: var(--radio); }
 .sobre-foto figcaption { position: absolute; right: -14px; bottom: 26px; padding: 10px 16px; border-radius: 999px; background: var(--amarillo); color: #111; font-weight: 700; font-size: 15px; transform: rotate(-4deg); }
 .sobre-grilla p:not(.ceja) { margin-top: 18px; font-size: 18px; color: rgba(255, 255, 255, .8); }
 .sello-idiomas {
@@ -359,7 +366,7 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
   font-weight: 700; font-size: 15px; transform: rotate(5deg); box-shadow: 0 10px 24px rgba(0, 0, 0, .25);
 }
 .sello-idiomas span { opacity: .6; }
-.sobre-datos { display: grid; grid-template-columns: 1.4fr 1fr; gap: 36px; margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, .18); }
+.sobre-datos { display: grid; grid-template-columns: 1.4fr 1fr; gap: 36px; margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .18); }
 .sobre-datos h3 { margin-bottom: 14px; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--amarillo); }
 .desplegable summary {
   display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 18px; border: 1.5px solid rgba(255, 255, 255, .3);
@@ -450,6 +457,9 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .boton-play { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: var(--acento); color: var(--sobre-acento); box-shadow: 0 12px 30px rgba(0, 0, 0, .35); transition: transform .25s; }
 .reproductor-portada:hover .boton-play { transform: scale(1.08); }
 .boton-play .icono { width: 34px; height: 34px; margin-left: 5px; fill: currentColor; stroke: none; }
+.reproductor-etiqueta { position: absolute; left: 18px; bottom: 18px; padding: 7px 14px; border-radius: 999px; background: #fff; color: var(--tinta); font-size: 14px; font-weight: 700; }
+.reproductor--archivo { background: #0c1130; }
+.reproductor--archivo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .mas-videos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
 .mas-videos button { padding: 9px 16px; border: 2px solid var(--linea); border-radius: 999px; background: #fff; font-size: 14.5px; font-weight: 600; cursor: pointer; }
 .mas-videos button[aria-pressed="true"] { border-color: var(--acento); background: var(--acento); color: var(--sobre-acento); }
@@ -484,7 +494,24 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .identidad-datos a { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-decoration: none; }
 .identidad-datos a:hover { color: var(--acento-texto); }
 .identidad-datos .sin-enlace { color: var(--gris); font-weight: 500; }
-.identidad-media { min-width: 0; }
+/* La columna de las láminas arranca con las pestañas a la altura de la etiqueta
+   del área (lo que mide "← Diseño" con su margen). */
+.identidad-media { min-width: 0; padding-top: 49px; }
+.pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.pestana {
+  padding: 8px 18px; border: 2px solid var(--tinta); border-radius: 999px; background: transparent; color: var(--tinta);
+  font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color .25s, border-color .25s, color .25s;
+}
+.pestana:hover { border-color: var(--acento); }
+.pestana[aria-selected="true"] { border-color: var(--acento); background: var(--acento); color: var(--sobre-acento); }
+.panel-pestana:focus-visible { outline-offset: 6px; }
+.panel-pestana > .reproductor { margin-bottom: 0; }
+.panel-pestana > * + * { margin-top: 14px; }
+.panel-pestana > .carrusel { margin-top: 14px; }
+.identidad-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.identidad-grilla .ampliar { overflow: hidden; border-radius: 12px; background: #e5e2df; }
+.identidad-grilla img { aspect-ratio: 2 / 3; object-fit: cover; transition: transform .4s; }
+.identidad-grilla .ampliar:hover img { transform: scale(1.04); }
 .identidad-primeras { display: grid; background: #e5e2df; }
 .seccion-marca { margin-top: 34px; }
 .seccion-marca .titulo-chico { margin-top: 0; }
@@ -505,6 +532,10 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
   border: 0; border-radius: 50%; background: #fff; color: var(--tinta); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); cursor: pointer;
 }
 .carrusel-boton--atras { right: auto; left: -10px; }
+.carrusel-boton { transition: opacity .2s, visibility .2s; }
+/* Sin nada más que deslizar, o al llegar a una punta, su flecha se esconde
+   (visibility y no solo opacity, para que en Safari no robe el toque). */
+.carrusel--quieto .carrusel-boton, .carrusel--inicio .carrusel-boton--atras, .carrusel--final .carrusel-boton:not(.carrusel-boton--atras) { opacity: 0; visibility: hidden; }
 .carrusel-boton:hover { background: var(--acento); color: var(--sobre-acento); }
 .bloque-pendiente { display: grid; gap: 6px; padding: 26px 24px; border: 2px dashed var(--linea); border-radius: var(--radio); color: var(--gris); }
 .bloque-pendiente strong { color: var(--tinta); }
@@ -543,32 +574,48 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .post--pendiente span { position: static; padding: 0; background: none; font-size: 15px; font-weight: 700; }
 .post--pendiente small { color: var(--gris); font-size: 13px; }
 
-/* Plantilla "marcas" (4 dic, redes sociales): cada marca se despliega */
-.marcas { display: grid; margin-bottom: 70px; border-top: 2px solid var(--tinta); }
-.marca { border-bottom: 1px solid var(--linea); }
-.marca summary {
-  display: grid; grid-template-columns: auto 1fr auto auto; align-items: baseline; gap: 6px 18px; padding: 22px 4px;
-  list-style: none; cursor: pointer;
+/* Plantilla "marcas" (redes sociales). 11 dic: título en dos líneas, texto y
+   herramientas al lado; las marcas una al lado de la otra y, al tocar una, una
+   fila con sus publicaciones chiquitas (seis por fila). */
+.ficha-cabeza--marcas { padding-bottom: 30px; }
+.marcas-cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(220px, 300px); gap: 40px; align-items: start; }
+.marcas-cabeza h1 { font-size: clamp(42px, 5.4vw, 80px); font-weight: 800; letter-spacing: -0.04em; }
+.marcas-texto { display: grid; justify-items: start; gap: 14px; padding-top: 8px; }
+.marcas-texto .ficha-texto { font-size: 18px; }
+.marcas-texto .enlace-suave { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.marcas-texto .enlace-suave:hover { color: var(--acento-texto); }
+.marcas-herramientas { padding: 22px 24px; border-radius: var(--radio); background: #fff; }
+.marcas-herramientas h3 { margin-bottom: 10px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+.marcas-grilla { display: grid; grid-template-columns: repeat(var(--marcas, 6), minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-left: 1px solid var(--linea); }
+.marca-boton {
+  display: grid; align-content: start; gap: 6px; min-height: 104px; padding: 14px 12px 16px; border: 0; border-right: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea); background: transparent; text-align: left; cursor: pointer; transition: background-color .25s, color .25s;
 }
-.marca summary::-webkit-details-marker { display: none; }
-.marca-nombre { font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; letter-spacing: -0.025em; transition: color .2s; }
-.marca summary:hover .marca-nombre { color: var(--acento-texto); }
-.marca-con { font-size: 15px; color: var(--gris); }
-.marca-cuenta { font-size: 13.5px; font-weight: 600; color: var(--gris); }
-.marca summary .icono { align-self: center; width: 22px; height: 22px; transition: transform .25s; }
-.marca[open] summary .icono { transform: rotate(180deg); }
-.marca-cuerpo { padding: 0 0 26px; }
-.marca-cuerpo .carrusel { margin-top: 0; }
+.marca-boton:hover { background: #fff; }
+.marca-nombre { font-size: clamp(15px, 1.2vw, 19px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; }
+.marca-con { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; line-height: 1.3; color: var(--gris); }
+.marca-con .icono { width: 14px; height: 14px; }
+.marca-boton[aria-expanded="true"] { background: var(--acento); color: var(--sobre-acento); }
+.marca-boton[aria-expanded="true"] .marca-con { color: inherit; opacity: .8; }
+.marca-panel { padding: 22px 0 10px; }
+.marca-panel .carrusel { margin-top: 0; }
+.marca-panel .bloque-pendiente { max-width: 560px; }
 .marca-nota { display: flex; align-items: center; gap: 10px; color: var(--gris); }
 .marca-ver { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; text-decoration: none; }
 .marca-ver:hover { color: var(--acento-texto); }
+.marcas-paneles { min-height: 120px; margin-bottom: 70px; }
+/* Publicaciones: misma altura, seis 4:5 por fila; las de otra forma ocupan su ancho. */
+.carrusel--posts { container-type: inline-size; }
+.carrusel--posts .carrusel-pista { gap: 10px; }
+.carrusel--posts .carrusel-pista .ampliar { border-radius: 8px; }
+.carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 50px) / 6 * 1.2); }
 
 /* Visor a pantalla completa: las láminas una debajo de otra, como un PDF en Drive */
 .visor { width: 100vw; max-width: none; height: 100vh; max-height: none; margin: 0; border-radius: 0; background: rgba(17, 17, 17, .94); box-shadow: none; }
 .visor::backdrop { background: rgba(17, 17, 17, .6); }
 .visor-pista { height: 100%; overflow-y: auto; padding: 56px max(16px, calc((100vw - 1200px) / 2)); overscroll-behavior: contain; }
 .visor-pista > div { scroll-margin-top: 56px; }
-.visor-pista img { width: 100%; height: auto; }
+.visor-pista img { width: auto; height: auto; max-width: 100%; max-height: 88vh; margin: 0 auto; }
 .visor-cerrar { position: fixed; top: 12px; right: 16px; z-index: 1; }
 .modal--ig { width: min(480px, calc(100% - 24px)); height: min(860px, calc(100vh - 32px)); padding: 52px 0 0; }
 .modal--ig[open] { display: grid; grid-template-rows: 1fr auto; }
@@ -594,7 +641,13 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 [data-revelar].visible { opacity: 1; transform: none; }
 
 /* ── Adaptación ── */
+@media (max-width: 1280px) {
+  .proyectos { grid-template-columns: repeat(4, 1fr); }
+}
 @media (max-width: 1200px) {
+  .marcas-grilla { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 1060px) {
   .proyectos { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 1000px) {
@@ -609,8 +662,11 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 }
 @media (max-width: 860px) {
   .seccion { padding: 70px 0; }
-  .presentacion-fila, .premios-grilla, .sobre-grilla, .contacto-grilla, .ficha-grilla, .ficha-identidad, .ficha-al-lado { grid-template-columns: 1fr; gap: 34px; }
+  .presentacion-fila, .premios-grilla, .sobre-grilla, .contacto-grilla, .ficha-grilla, .ficha-identidad, .ficha-al-lado, .marcas-cabeza { grid-template-columns: 1fr; gap: 34px; }
+  .marcas-cabeza { gap: 18px; }
   .identidad-texto { position: static; }
+  .identidad-media { padding-top: 0; }
+  .sobre-foto { max-width: 300px; }
   .ficha-al-lado--vertical .lado-video { max-width: 440px; }
   /* La línea de tiempo pasa a vertical */
   .linea-tiempo { grid-template-columns: 1fr; gap: 26px; padding-left: 34px; }
@@ -624,7 +680,6 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .numero:nth-child(n+3) { border-top: 1px solid var(--linea); }
   .proyectos { grid-template-columns: 1fr 1fr; }
   .premios-foto { max-width: 380px; }
-  .sobre-foto { max-width: 380px; }
 }
 @media (max-width: 560px) {
   .presentacion { padding-top: 40px; }
@@ -636,7 +691,7 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .proyecto-meta { font-size: 13px; }
   .proyecto-etiquetas { top: 8px; left: 8px; gap: 4px; }
   .proyecto-etiqueta, .proyecto-premio { padding: 3px 8px; font-size: 11px; }
-  .proyecto-premio { top: auto; bottom: 8px; right: 8px; }
+  .proyecto-premio { bottom: 8px; right: 8px; }
   .proyecto--pendiente .proyecto-img, .proyecto--privado .proyecto-img { gap: 6px; padding: 34px 10px 10px; }
   .proyecto--pendiente .marca-colab, .proyecto--privado .marca-colab { font-size: 18px; }
   .pendiente { padding: 3px 8px; font-size: 11px; }
@@ -649,10 +704,14 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .sello-idiomas { left: 10px; }
   .lado-laminas { gap: 6px; }
   .posts { grid-template-columns: repeat(2, 1fr); }
-  .marca summary { grid-template-columns: 1fr auto; padding: 18px 2px; }
-  .marca-con { grid-column: 1; grid-row: 2; font-size: 14px; }
-  .marca-cuenta { grid-column: 2; grid-row: 1; }
-  .marca summary .icono { grid-column: 2; grid-row: 2; justify-self: end; }
+  .marcas-grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .marca-boton { min-height: 92px; padding: 12px 10px 14px; }
+  .marca-nombre { font-size: 15px; }
+  .marca-con { font-size: 12px; }
+  /* En el celular, tres publicaciones por fila. */
+  .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 3 * 1.25); }
+  .identidad-grilla { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .pestana { padding: 7px 14px; font-size: 14px; }
   .carrusel-boton { display: none; }
   .reproductor--ig { height: min(700px, 82vh); }
 }

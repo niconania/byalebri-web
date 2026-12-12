@@ -2,7 +2,8 @@
 // del Instagram de Alejandra y de lo que ella nos fue mandando. Los textos de cada
 // proyecto describen solo lo que se ve en su material; lo que falta va marcado
 // como pendiente. Su feedback está en referencia/feedback-2026-11-23/, -11-24/
-// (con su CV) y -12-10/ (audios del 4 dic, enlaces y su video de portada).
+// (con su CV), -12-10/ (audios del 4 dic, enlaces y su video de portada) y -12-12/
+// (audios del 11 dic y su carpeta de Drive con las láminas completas).
 window.ALEBRI = {
   // La portada es su video (4 dic): la columna amarilla baja, entran el azul y el
   // rosado, sale su frase y su firma se escribe en el negro. Se reproduce una vez
@@ -63,13 +64,17 @@ window.ALEBRI = {
   // Cada proyecto: "area" es su área principal y "tambien" las otras donde sale.
   // "plantilla" elige cómo se arma su ficha:
   //  - (sin plantilla): video arriba, texto y sus láminas pegadas, como en Behance.
-  //  - 'identidad': texto a la izquierda; a la derecha sus dos primeras láminas y
-  //    un carrusel con el resto. Un clic abre el visor a pantalla completa.
-  //    "secciones" suma lo que hizo para esa marca (redes, impresos y BTL…).
+  //  - 'identidad': texto a la izquierda; a la derecha, botones arriba (a la
+  //    altura de la etiqueta del área) y, debajo, lo del botón elegido: sus dos
+  //    primeras láminas y un carrusel con el resto. Un clic abre el visor a
+  //    pantalla completa. Los botones salen de "pestanas" [{ id, titulo,
+  //    imagenes | video | pendiente, forma: 'grilla', destacadas }]; si no hay,
+  //    queda uno solo, "Identidad visual", con "imagenes" (y "secciones").
+  //    El botón elegido queda en el enlace (#redes-sociales).
   //  - 'lado': el título con lo que hizo al lado; a la izquierda el video y a la
-  //    derecha sus láminas o publicaciones (Outline, Souvenir, Quemadito y los
-  //    videos de Instagram).
-  //  - 'marcas': redes sociales, marca por marca, cada una con su carrusel.
+  //    derecha sus láminas o publicaciones (Quemadito y los videos de Instagram).
+  //  - 'marcas': redes sociales en cuadrícula: un botón por marca y, al tocarlo,
+  //    se despliegan debajo sus publicaciones en un carrusel.
   // "ig" son publicaciones de Instagram: su miniatura está en img/ig/<código>.webp
   // y al tocarla se abre la publicación. El año de esas publicaciones sale de la
   // fecha en que se publicaron.
@@ -82,7 +87,7 @@ window.ALEBRI = {
       proceso: ['Historia y guion', 'Diseño de personajes', 'Storyboard', 'Rigging y animación en After Effects'],
       video: { tipo: 'youtube', id: 'TQ5DnfnzFUA' },
       extras: [{ tipo: 'behance', id: 'QvHjIcdDuSy' }, { tipo: 'behance', id: 'HfQyxmgNyVg' }],
-      imagenes: ['raices/01.webp', 'raices/02.webp', 'raices/03.webp', 'raices/04.webp', 'raices/05.webp', 'raices/06.webp', 'raices/07.webp'],
+      imagenes: ['raices/01.webp', 'raices/02.webp', 'raices/03.webp', 'raices/04.webp', 'raices/05.webp', 'raices/06.webp', 'raices/07.webp', 'raices/08.webp', 'raices/09.webp', 'raices/10.webp'],
       herramientas: ['After Effects', 'Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'Ver en YouTube', url: 'https://www.youtube.com/watch?v=TQ5DnfnzFUA' }, { texto: 'Making of en Behance', url: 'https://www.behance.net/gallery/188360267/Raices-Cortometraje-Animado' }],
     },
@@ -91,61 +96,75 @@ window.ALEBRI = {
       portada: 'portadas/mocachin.webp', destacado: true,
       texto: 'Manual de identidad para una marca de café: del brief y el moodboard al logo, sus mascotas Mike y Jessy, la paleta, las tipografías y las aplicaciones en vasos, empaques y bolsas.',
       proceso: ['Brief y moodboard', 'Concepto y mascotas', 'Logo, colores y tipografías', 'Aplicaciones'],
-      imagenes: ['mocachin/01.webp', 'mocachin/02.webp', 'mocachin/03.webp', 'mocachin/04.webp', 'mocachin/05.webp', 'mocachin/06.webp'],
+      imagenes: ['mocachin/01.webp', 'mocachin/02.webp', 'mocachin/03.webp', 'mocachin/04.webp', 'mocachin/05.webp', 'mocachin/06.webp', 'mocachin/07.webp', 'mocachin/08.webp', 'mocachin/09.webp', 'mocachin/10.webp', 'mocachin/11.webp', 'mocachin/12.webp', 'mocachin/13.webp', 'mocachin/14.webp', 'mocachin/15.webp'],
       herramientas: ['Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/248088163/mocachin' }],
     },
     {
-      // 4 dic: una página más diseñada que el resto, marca por marca. Mientras
-      // llegan sus archivos finales, cada marca muestra su parte de las láminas
-      // de Behance (Cetaphil va recortada para que no salga Cones Group).
+      // 11 dic: las marcas en cuadrícula, una al lado de la otra y en su orden;
+      // al tocar una se despliega abajo una fila con sus publicaciones, chiquitas
+      // y sin mockups de teléfono. Mientras ella elige las mejores, cada marca
+      // muestra las que se recortaron de sus láminas de "social media" (Drive).
+      // Cetaphil sale sin Cones Group, y Dingo, Maalu y los profesionales de la
+      // salud quedan fuera porque no están en su lista.
       id: 'redes-sociales', area: 'diseno', sub: ['redes'], titulo: 'Redes sociales', tipo: 'Social media · por marca', anio: '2022–2026', plantilla: 'marcas',
       portada: 'portadas/redes-sociales.webp', destacado: true,
-      texto: 'Redes es lo que más he hecho: con la agencia Debar Inc., como diseñadora in-house de La Cocina Pickleball, para la Liga de Clubes de Pickleball y por mi cuenta. Toca una marca para ver sus publicaciones.',
+      texto: 'Redes es lo que más he hecho: con la agencia Debar Inc., como diseñadora in-house de La Cocina Pickleball, para la Liga de Clubes de Pickleball, en Amarillo Creative Lab y por mi cuenta. Toca una marca para ver sus publicaciones.',
       marcas: [
-        { nombre: 'Churromania', con: 'Debar Inc.', imagenes: ['redes-sociales/02.webp'] },
-        { nombre: 'Aropharma', con: 'Debar Inc.', imagenes: ['redes-sociales/03.webp'] },
-        { nombre: 'La Cocina Pickleball', con: 'In-house', imagenes: ['redes-sociales/06.webp'], ver: 'la-cocina' },
-        { nombre: 'LCP · Liga de Clubes de Pickleball', con: 'La Cocina Pickleball', ver: 'lcp', pendiente: 'Publicaciones por agregar' },
-        { nombre: 'Cetaphil', con: 'Debar Inc.', imagenes: ['redes-sociales/cetaphil.webp'] },
-        { nombre: 'Universidad Monteávila', con: 'Por mi cuenta', ver: 'uma', pendiente: 'Publicaciones por agregar' },
         { nombre: 'Natuchips', con: 'Amarillo Creative Lab', ver: 'natuchips', privado: true },
-        { nombre: 'Más marcas', con: 'Dingo, Point 4 Padel, Laboratorios Vincenti, Maalu, Ginecosmética y profesionales de la salud', imagenes: ['redes-sociales/05.webp', 'redes-sociales/07.webp', 'redes-sociales/08.webp'] },
+        { nombre: 'La Cocina Pickleball', con: 'In-house', imagenes: ['redes-sociales/la-cocina-01.webp', 'redes-sociales/la-cocina-02.webp', 'redes-sociales/la-cocina-03.webp', 'redes-sociales/la-cocina-04.webp', 'redes-sociales/la-cocina-05.webp', 'redes-sociales/la-cocina-06.webp'], ver: 'la-cocina' },
+        { nombre: 'LCP · Liga de Clubes de Pickleball', con: 'La Cocina Pickleball', imagenes: ['redes-sociales/lcp-01.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-05.webp', 'redes-sociales/lcp-06.webp'], ver: 'lcp' },
+        { nombre: 'Universidad Monteávila', con: 'Por mi cuenta', ver: 'uma', pendiente: 'Publicaciones por agregar' },
+        { nombre: 'Churromania', con: 'Debar Inc.', imagenes: ['redes-sociales/churromania-01.webp', 'redes-sociales/churromania-02.webp', 'redes-sociales/churromania-03.webp', 'redes-sociales/churromania-04.webp', 'redes-sociales/churromania-05.webp', 'redes-sociales/churromania-06.webp'] },
+        { nombre: 'Aropharma', con: 'Debar Inc.', imagenes: ['redes-sociales/aropharma-01.webp', 'redes-sociales/aropharma-02.webp', 'redes-sociales/aropharma-03.webp', 'redes-sociales/aropharma-04.webp', 'redes-sociales/aropharma-05.webp', 'redes-sociales/aropharma-06.webp', 'redes-sociales/aropharma-07.webp'] },
+        { nombre: 'Cetaphil', con: 'Debar Inc.', imagenes: ['redes-sociales/cetaphil-01.webp', 'redes-sociales/cetaphil-02.webp', 'redes-sociales/cetaphil-03.webp'] },
+        { nombre: 'Point 4 Padel', con: 'Debar Inc.', imagenes: ['redes-sociales/point4padel-01.webp', 'redes-sociales/point4padel-02.webp', 'redes-sociales/point4padel-03.webp', 'redes-sociales/point4padel-04.webp'] },
+        { nombre: 'Laboratorios Vincenti', con: 'Debar Inc.', imagenes: ['redes-sociales/vincenti-01.webp', 'redes-sociales/vincenti-02.webp'] },
       ],
       herramientas: ['Photoshop', 'Illustrator', 'Lightroom'],
       enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/189150245/Social-Media-Design' }],
-      pendiente: 'Tus archivos finales de cada marca',
     },
     {
       // Una marca con varios trabajos: identidad, redes e impresos y BTL. Sale en
-      // cada una de esas divisiones de Diseño.
+      // cada una de esas divisiones de Diseño. 11 dic: arriba de las láminas, una
+      // pestaña por trabajo (la elegida se pinta del color del área).
       id: 'lcp', area: 'diseno', sub: ['identidad', 'redes', 'impresos'], titulo: 'LCP · Liga Venezolana de Clubes de Pickleball', tituloCorto: 'LCP Pickleball', tipo: 'Identidad visual', anio: '2024', plantilla: 'identidad',
       portada: 'portadas/lcp.webp',
       texto: 'Identidad para la Liga Venezolana de Clubes de Pickleball: concepto, paleta, tipografías, versiones del logo y sus aplicaciones en redes sociales, credenciales y merch.',
       proceso: ['Concepto', 'Paleta y tipografías', 'Aplicaciones en redes', 'Mockups y usos indebidos'],
-      imagenes: ['lcp/01.webp', 'lcp/02.webp', 'lcp/03.webp', 'lcp/04.webp', 'lcp/05.webp', 'lcp/06.webp'],
-      secciones: [
-        { titulo: 'Redes sociales', pendiente: 'Las publicaciones que hice para la liga.' },
-        { titulo: 'Impresos y BTL', pendiente: 'El material para sus eventos.' },
+      // Su manual completo de Drive (sin la lámina de cierre, que trae su teléfono).
+      // Las dos láminas de "Materiales digitales / RRSS" van en su pestaña.
+      pestanas: [
+        { id: 'identidad-visual', titulo: 'Identidad visual', imagenes: ['lcp/01.webp', 'lcp/02.webp', 'lcp/03.webp', 'lcp/04.webp', 'lcp/05.webp', 'lcp/06.webp', 'lcp/07.webp', 'lcp/08.webp', 'lcp/09.webp', 'lcp/10.webp'] },
+        { id: 'redes-sociales', titulo: 'Redes sociales', imagenes: ['lcp/redes-01.webp', 'lcp/redes-02.webp'] },
+        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', pendiente: 'El material para sus eventos.' },
       ],
       herramientas: ['Illustrator', 'Photoshop'],
-      enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/207706993/Diseno-de-Identidad-Visual-LCP' }, { texto: 'Instagram de LCP · enlace por agregar', url: '' }],
+      enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/207706993/Diseno-de-Identidad-Visual-LCP' }, { texto: 'Instagram · @pickleball.lcp', url: 'https://www.instagram.com/pickleball.lcp/' }],
     },
     {
-      id: 'outline', area: 'diseno', sub: ['identidad'], titulo: 'OUTLINE', tipo: 'Identidad visual · marca propia', anio: '2022', plantilla: 'lado',
+      // 11 dic: la misma diagramación de LCP. En "Identidad visual", primero su
+      // animación (Drive, "Intro sin cambio") y después concepto, elementos
+      // gráficos y calcomanías; en "Colecciones", sus fotos profesionales.
+      id: 'outline', area: 'diseno', sub: ['identidad'], titulo: 'OUTLINE', tipo: 'Identidad visual · marca propia', anio: '2022', plantilla: 'identidad',
       portada: 'portadas/outline.webp',
       texto: 'Mi marca de franelas estampadas. La llevé de punta a punta: la marca, las colecciones, la operación y sus redes.',
       proceso: ['Dirección general', 'Dirección creativa de la marca', 'Operaciones y logística', 'Diseño gráfico para las camisas', 'Manejo de redes sociales'],
-      pendienteVideo: 'Aquí va la animación de Outline',
-      imagenes: ['outline/02.webp', 'outline/03.webp', 'outline/04.webp'],
-      fotos: { titulo: 'Las colecciones', pendiente: 'Las fotos profesionales de las colecciones.' },
+      pestanas: [
+        { id: 'identidad-visual', titulo: 'Identidad visual', video: { tipo: 'archivo', src: 'video/outline.mp4', poster: 'proyectos/outline/video-poster.webp' }, imagenes: ['outline/02.webp', 'outline/03.webp', 'outline/04.webp'] },
+        { id: 'colecciones', titulo: 'Colecciones', forma: 'grilla', imagenes: ['outline/foto-01.webp', 'outline/foto-02.webp', 'outline/foto-03.webp', 'outline/foto-04.webp', 'outline/foto-05.webp', 'outline/foto-06.webp', 'outline/foto-07.webp', 'outline/foto-08.webp', 'outline/foto-09.webp', 'outline/foto-10.webp', 'outline/foto-11.webp'] },
+        { id: 'redes-sociales', titulo: 'Redes sociales', pendiente: 'Las publicaciones de @outline.ve.' },
+      ],
       herramientas: ['Illustrator'],
       enlaces: [{ texto: 'Instagram · @outline.ve', url: 'https://www.instagram.com/outline.ve/' }],
     },
     {
-      id: 'souvenir', area: 'diseno', sub: ['identidad'], titulo: 'Souvenir', tipo: 'Identidad visual', anio: '', plantilla: 'lado',
-      pendiente: 'Material por agregar', pendienteVideo: 'Aquí va el video de Souvenir',
-      texto: 'Identidad visual. Su página se arma igual que la de Outline cuando tenga el material.',
+      // 11 dic: llegó su manual por Drive. El texto sale de sus láminas; falta el año.
+      id: 'souvenir', area: 'diseno', sub: ['identidad'], titulo: 'Souvenir', tipo: 'Rediseño de identidad visual', anio: '', plantilla: 'identidad',
+      portada: 'portadas/souvenir.webp',
+      texto: 'Rediseño del logo de Souvenir by Susana Carolina, una marca de accesorios femeninos: la S de Susana y la S de Souvenir se juntan en el isotipo, que reconstruí con cuadrículas y circunferencias, con una serif elegante, una paleta nueva y sus aplicaciones.',
+      proceso: ['Análisis y tratamiento', 'Construcción del isotipo', 'Moodboard, paleta y tipografías', 'Aplicaciones y mockups'],
+      imagenes: ['souvenir/01.webp', 'souvenir/02.webp', 'souvenir/03.webp', 'souvenir/04.webp', 'souvenir/05.webp', 'souvenir/06.webp', 'souvenir/07.webp', 'souvenir/08.webp', 'souvenir/09.webp', 'souvenir/10.webp', 'souvenir/11.webp', 'souvenir/12.webp', 'souvenir/13.webp', 'souvenir/14.webp'],
     },
     {
       id: 'bake-the-cake', area: 'diseno', sub: ['identidad', 'ilustracion'], titulo: 'Bake The Cake', tipo: 'Rebranding y menú ilustrado', anio: '2021', plantilla: 'identidad',
@@ -164,23 +183,26 @@ window.ALEBRI = {
       id: 'uma', area: 'diseno', sub: ['ilustracion', 'redes', 'impresos'], titulo: 'Universidad Monteávila', tituloCorto: 'Universidad Monteávila', tipo: 'Mascota, redes e impresos', anio: '2020', plantilla: 'identidad',
       portada: 'portadas/uma.webp',
       premio: 'Ganadora · Mascota Universidad Monteávila 2020',
-      texto: 'Un búho como mascota de la UMA, el diseño ganador de 2020 en la Universidad Monteávila: paleta, poses y aplicaciones en calcomanías, chapas, hoodies, gorras y termos.',
+      texto: 'Un búho como mascota de la UMA, el diseño ganador de 2020 en la Universidad Monteávila: paleta, poses y aplicaciones en calcomanías, chapas, lanyards y hoodies.',
       proceso: ['Personaje y paleta', 'Poses', 'Aplicaciones'],
-      imagenes: ['uma/01.webp', 'uma/02.webp', 'uma/03.webp', 'uma/04.webp', 'uma/05.webp', 'uma/06.webp'],
-      secciones: [
-        { titulo: 'Redes sociales', pendiente: 'Las publicaciones que hice para la universidad.' },
-        { titulo: 'Impresos y BTL', pendiente: 'Los impresos que hice para la universidad.' },
+      pestanas: [
+        { id: 'mascota', titulo: 'Mascota', imagenes: ['uma/01.webp', 'uma/02.webp', 'uma/03.webp', 'uma/04.webp', 'uma/05.webp', 'uma/06.webp', 'uma/07.webp', 'uma/08.webp', 'uma/09.webp', 'uma/10.webp', 'uma/11.webp', 'uma/12.webp'] },
+        { id: 'redes-sociales', titulo: 'Redes sociales', pendiente: 'Las publicaciones que hice para la universidad.' },
+        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', pendiente: 'Los impresos que hice para la universidad.' },
       ],
       herramientas: ['Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'La mascota en Behance', url: 'https://www.behance.net/gallery/126435623/Mascota-UMA-Buho' }],
     },
     {
-      id: 'la-cocina', area: 'diseno', sub: ['redes', 'impresos'], titulo: 'La Cocina Pickleball', tipo: 'Redes, evento y material POP', anio: '2023–2025', plantilla: 'identidad',
+      // 11 dic: pestañas de redes sociales, impresos y BTL y DUPR Nationals. La
+      // portada nueva es el centro de su collage de DUPR, sin los bordes grises.
+      id: 'la-cocina', area: 'diseno', sub: ['redes', 'impresos'], titulo: 'La Cocina Pickleball', tipo: 'Redes, impresos y DUPR Nationals', anio: '2023–2025', plantilla: 'identidad',
       portada: 'portadas/la-cocina.webp',
       texto: 'Fui la diseñadora in-house de La Cocina Pickleball: el contenido para sus redes y la identidad de su torneo DUPR Nationals, con el material para el evento.',
-      secciones: [
-        { titulo: 'Redes sociales', imagenes: ['redes-sociales/06.webp'] },
-        { titulo: 'Evento y material POP', pendiente: 'La identidad del torneo y su material POP.' },
+      pestanas: [
+        { id: 'redes-sociales', titulo: 'Redes sociales', destacadas: 1, imagenes: ['la-cocina/01.webp', 'redes-sociales/la-cocina-01.webp', 'redes-sociales/la-cocina-02.webp', 'redes-sociales/la-cocina-03.webp', 'redes-sociales/la-cocina-04.webp', 'redes-sociales/la-cocina-05.webp', 'redes-sociales/la-cocina-06.webp'] },
+        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', pendiente: 'El material impreso y de punto de venta.' },
+        { id: 'dupr-nationals', titulo: 'DUPR Nationals', pendiente: 'La identidad del torneo y el material del evento.' },
       ],
       herramientas: ['Photoshop', 'Illustrator'],
       enlaces: [{ texto: 'Instagram de La Cocina', url: 'https://www.instagram.com/lacocina.pickleball/' }],
@@ -202,7 +224,7 @@ window.ALEBRI = {
       proceso: ['Guion y guion técnico', 'Storyboard', 'Fondos y personajes', 'Rigging, animación y edición'],
       video: { tipo: 'youtube', id: 'RP6w4X-jmvk' },
       extras: [{ tipo: 'behance', id: 'C3S53KBJSGP' }, { tipo: 'behance', id: '7iVcgnHGSzE' }],
-      imagenes: ['barril/01.webp', 'barril/02.webp', 'barril/03.webp', 'barril/04.webp', 'barril/05.webp'],
+      imagenes: ['barril/01.webp', 'barril/02.webp', 'barril/03.webp', 'barril/04.webp', 'barril/05.webp', 'barril/06.webp', 'barril/07.webp', 'barril/08.webp', 'barril/09.webp', 'barril/10.webp', 'barril/11.webp', 'barril/12.webp', 'barril/13.webp', 'barril/14.webp'],
       herramientas: ['After Effects', 'Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'Ver en YouTube', url: 'https://www.youtube.com/watch?v=RP6w4X-jmvk' }, { texto: 'Making of en Behance', url: 'https://www.behance.net/gallery/175283777/El-Barril-de-Amontillado-Cortometraje-Animado' }],
     },
@@ -229,13 +251,25 @@ window.ALEBRI = {
       enlaces: [{ texto: 'Ver en YouTube', url: 'https://www.youtube.com/watch?v=7pJ6t7Y-fP4' }],
     },
     {
+      // 11 dic: "el otro documental". Todavía no se estrena; ella pasa el póster y
+      // le pregunta a la profesora si puede mostrar los motion graphics que hizo.
+      id: 'las-evas', area: 'cine', tambien: ['animacion'], sub: ['documentales', 'motion'], titulo: 'Las Evas', tipo: 'Documental · motion graphics', anio: '',
+      pendiente: 'Por estrenar · póster por agregar',
+      texto: 'Un documental que todavía no se ha estrenado. Hice sus motion graphics.',
+    },
+    {
+      // 11 dic: su logo de portada. El video es la lista de videos largos del canal
+      // (UULF + el id del canal sin "UC"): YouTube muestra primero el más nuevo, así
+      // que cuando suben un episodio aparece solo. Ojo: esa lista también trae los
+      // vlogs del canal; en Hostinger se puede filtrar solo los "EP #" con su RSS.
+      // "Escena poscréditos con alebri" es su sección: la de 1984 está en su Instagram.
       id: 'podcast', area: 'contenido', tambien: ['cine'], sub: ['podcast-cine', 'cultura'], titulo: 'Quemadito Podcast', tituloCorto: 'Quemadito', tipo: 'Podcast en video · co-creadora y host', anio: '2025', plantilla: 'lado',
-      portada: 'redes/podcast.webp', vertical: true, pendiente: 'El logo, el último episodio y las escenas post créditos',
+      portada: 'portadas/quemadito.webp',
+      video: { tipo: 'youtube-lista', id: 'UULFu4KV_PTlc76yrCgIikR7rg', poster: 'redes/quemadito-logo.webp', titulo: 'El último episodio' },
       texto: 'Quemadito es el podcast que co-creé y conduzco desde febrero de 2025: episodios dedicados al análisis, el disfrute y la difusión del cine. Me encargo de la conceptualización, la producción, la identidad gráfica y la estrategia de contenido, e investigo cada película desde una mirada analítica y de autor.',
-      pendienteVideo: 'Aquí va el último episodio',
-      ig: [{ id: 'DXrz17lFiXx', texto: 'Carrusel · Gaslight' }, { id: 'DXffwqgFma9', texto: 'Carrusel · Si te gustaron estas películas' }],
-      masPendiente: 'Escenas post créditos',
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/byalebri/' }],
+      ig: [{ id: 'DUyw4MjkZKL', texto: 'Escena poscréditos · 1984' }, { id: 'DXrz17lFiXx', texto: 'Carrusel · Gaslight' }, { id: 'DXffwqgFma9', texto: 'Carrusel · Si te gustaron estas películas' }],
+      masPendiente: 'Más escenas poscréditos',
+      enlaces: [{ texto: 'Canal de YouTube · @QuemaditoPodcast', url: 'https://www.youtube.com/@QuemaditoPodcast' }, { texto: 'Último episodio: ¿Obsession es la sorpresa del año? (EP #64)', url: 'https://www.youtube.com/watch?v=BhVFAS8F6kk' }],
     },
 
     {
@@ -248,7 +282,7 @@ window.ALEBRI = {
     },
     {
       id: 'the-one', area: 'animacion', sub: ['lyric', 'tradicional'], titulo: 'the 1', tipo: 'Lyric video · animación tradicional', anio: '2023',
-      portada: 'ig/CwlnqMVLL1H.webp', vertical: true,
+      portada: 'ig/CwlnqMVLL1H.webp', vertical: true, encuadre: 'center 41%',
       texto: 'Lyric video de "the 1", de Taylor Swift, en animación tradicional.',
       video: { tipo: 'instagram', id: 'CwlnqMVLL1H' },
       ig: [{ id: 'CwwP58xsjms', texto: 'Proceso · los dibujos' }, { id: 'Cw3Wsp5Oa9S', texto: 'Proceso · cómo lo hicimos' }],
@@ -308,14 +342,14 @@ window.ALEBRI = {
     },
     {
       id: 'analisis', area: 'contenido', tambien: ['cine'], sub: ['reflexiones', 'capsulas'], titulo: 'Análisis y reflexiones', tipo: 'Videos y publicaciones', anio: '2024–2026',
-      portada: 'ig/DUyw4MjkZKL.webp', vertical: true,
+      portada: 'ig/DUyw4MjkZKL.webp', vertical: true, encuadre: 'center 62%',
       texto: 'Mis análisis de cine y mis reflexiones, en video y en publicaciones.',
       ig: [{ id: 'DUyw4MjkZKL', texto: '1984' }, { id: 'DDIpFwvS3Fp', texto: 'Civil War' }, { id: 'C5haum_rgsB', texto: 'La animación no es un género' }, { id: 'Df0hk1NxZFm', texto: 'No es que no te guste leer' }, { id: 'DEBNETnyra0', texto: 'The magic of filling places' }],
       enlaces: [{ texto: 'Mi Instagram', url: 'https://www.instagram.com/byalebri/' }],
     },
     {
       id: 'golden', area: 'contenido', sub: ['colaboraciones'], titulo: 'Golden', tipo: 'Colaboración con marca', anio: '2025',
-      portada: 'ig/DNyxQZ54uwJ.webp', vertical: true,
+      portada: 'ig/DNyxQZ54uwJ.webp', vertical: true, encuadre: 'center 58%',
       texto: 'Contenido que hicimos con Golden.',
       ig: [{ id: 'DNyxQZ54uwJ', texto: 'Colaboración' }, { id: 'DS7xdk2kdB7', texto: 'Colaboración' }],
       enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/DNyxQZ54uwJ/' }],
@@ -382,6 +416,7 @@ window.ALEBRI = {
   redes: [
     { nombre: 'Instagram', usuario: '@byalebri', url: 'https://www.instagram.com/byalebri/' },
     { nombre: 'TikTok', usuario: '@byalebri', url: 'https://www.tiktok.com/@byalebri' },
+    { nombre: 'Quemadito Podcast', usuario: 'YouTube · @QuemaditoPodcast', url: 'https://www.youtube.com/@QuemaditoPodcast' },
     { nombre: 'Substack', usuario: '@byalebri', url: 'https://substack.com/@byalebri' },
     { nombre: 'Behance', usuario: 'alebri_', url: 'https://www.behance.net/alebri_' },
     { nombre: 'LinkedIn', usuario: 'alebri', url: 'https://ve.linkedin.com/in/alebri' },
