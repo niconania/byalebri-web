@@ -508,7 +508,7 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .panel-pestana > .reproductor { margin-bottom: 0; }
 .panel-pestana > * + * { margin-top: 14px; }
 .panel-pestana > .carrusel { margin-top: 14px; }
-.identidad-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.identidad-grilla { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; } /* 13 dic: de a cinco */
 .identidad-grilla .ampliar { overflow: hidden; border-radius: 12px; background: #e5e2df; }
 .identidad-grilla img { aspect-ratio: 2 / 3; object-fit: cover; transition: transform .4s; }
 .identidad-grilla .ampliar:hover img { transform: scale(1.04); }
@@ -640,6 +640,61 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 [data-revelar] { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i, 0) * 70ms); }
 [data-revelar].visible { opacity: 1; transform: none; }
 
+/* ── 13 dic ── */
+/* Fichas con botones: el carrusel de láminas, chiquito (cinco y un pedazo a la
+   vista, para que se entienda que se desliza); y las publicaciones, de a tres. */
+.carrusel--laminas { container-type: inline-size; }
+.carrusel--laminas .carrusel-pista { gap: 10px; }
+.carrusel--laminas .carrusel-pista .ampliar { border-radius: 8px; }
+.carrusel--laminas .carrusel-pista .ampliar img { height: calc((100cqw - 50px) / 5.3 * 9 / 16); }
+.panel-pestana .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Ilustración con la UMA: sus páginas en grande, de a una, y el proceso al lado */
+/* La columna de las páginas (4:5) mide lo que deja el alto de la pantalla, sin bandas a los lados. */
+.ficha-al-lado--paginas { grid-template-columns: min(calc((100vh - 190px) * .8), 56%) minmax(0, 1fr); }
+.carrusel--paginas { margin-top: 0; }
+.carrusel--paginas .carrusel-pista { gap: 0; padding-bottom: 0; border-radius: var(--radio); }
+.carrusel--paginas .carrusel-pista .ampliar { width: 100%; border-radius: 0; background: none; }
+.carrusel--paginas .carrusel-pista .ampliar img { display: block; width: 100%; height: auto; }
+.carrusel--paginas .carrusel-pista .ampliar:hover img { transform: none; }
+.carrusel--paginas .carrusel-boton { right: 12px; }
+.carrusel--paginas .carrusel-boton--atras { right: auto; left: 12px; }
+.lado-contenido > .reproductor--ig { margin-bottom: 0; }
+
+/* Carpeta: el texto al lado del título y las publicaciones a todo el ancho */
+.ficha-cabeza--carpeta { padding-bottom: 30px; }
+.carpeta-cabeza { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 20px 56px; align-items: end; }
+.carpeta-cabeza h1 { font-size: clamp(42px, 5vw, 76px); }
+.carpeta-cabeza .ficha-meta { margin-top: 10px; }
+.carpeta-cabeza .ficha-texto { font-size: 18px; }
+.carpeta-bloques { display: grid; gap: 30px; min-width: 0; }
+.carpeta-titulo { justify-self: start; display: inline-block; margin: 0 0 12px; padding: 6px 15px; border-radius: 999px; background: var(--acento); color: var(--sobre-acento); font-size: 14px; font-weight: 700; }
+.carpeta-grilla { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 14px; }
+.carpeta-grilla--horizontal .post { aspect-ratio: 16 / 9; }
+.post span small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; opacity: .8; }
+.post-play { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--tinta); transform: translate(-50%, -60%); box-shadow: 0 8px 22px rgba(0, 0, 0, .3); transition: transform .25s; }
+.post-play .icono { width: 22px; height: 22px; margin-left: 3px; fill: currentColor; stroke: none; }
+.post:hover .post-play { transform: translate(-50%, -60%) scale(1.08); }
+.carpeta-pie { grid-template-columns: repeat(auto-fit, minmax(240px, max-content)); gap: 22px 70px; margin: 34px 0 60px; }
+/* Con video (Quemadito): el video y sus enlaces a la izquierda; las secciones a la derecha */
+.carpeta-con-video { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: 60px; }
+.carpeta-video .reproductor { margin-bottom: 0; }
+.carpeta-con-video .carpeta-grilla { gap: 10px; }
+.carpeta-con-video .post span { left: 6px; right: 6px; bottom: 6px; padding: 4px 8px; font-size: 12px; }
+
+/* Un video de YouTube o Behance de una carpeta, en grande */
+.modal--video { width: min(1120px, calc(100% - 24px)); padding: 62px 18px 8px; background: #111; color: #fff; }
+.modal--video .cerrar { background: #fff; }
+.modal-video { position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-height: calc(100vh - 150px); border-radius: 14px; background: #000; }
+.modal-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.modal--video .enlace-suave { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; color: #fff; }
+
+/* Contacto: el formulario termina a la misma altura que la lista de redes */
+.contacto-grilla { align-items: stretch; }
+.formulario { grid-template-rows: auto auto 1fr auto auto; }
+.campo--idea { grid-template-rows: auto 1fr; }
+.campo--idea textarea { height: 100%; }
+
 /* ── Adaptación ── */
 @media (max-width: 1280px) {
   .proyectos { grid-template-columns: repeat(4, 1fr); }
@@ -662,7 +717,10 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 }
 @media (max-width: 860px) {
   .seccion { padding: 70px 0; }
-  .presentacion-fila, .premios-grilla, .sobre-grilla, .contacto-grilla, .ficha-grilla, .ficha-identidad, .ficha-al-lado, .marcas-cabeza { grid-template-columns: 1fr; gap: 34px; }
+  .presentacion-fila, .premios-grilla, .sobre-grilla, .contacto-grilla, .ficha-grilla, .ficha-identidad, .ficha-al-lado, .marcas-cabeza, .carpeta-cabeza, .carpeta-con-video { grid-template-columns: 1fr; gap: 34px; }
+  .carpeta-cabeza { gap: 18px; }
+  .carpeta-grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .carpeta-grilla--horizontal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .marcas-cabeza { gap: 18px; }
   .identidad-texto { position: static; }
   .identidad-media { padding-top: 0; }
@@ -710,7 +768,11 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .marca-con { font-size: 12px; }
   /* En el celular, tres publicaciones por fila. */
   .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 3 * 1.25); }
-  .identidad-grilla { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .identidad-grilla { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .carrusel--laminas .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 2.4 * 9 / 16); }
+  .carpeta-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .carpeta-grilla--horizontal { grid-template-columns: 1fr; }
+  .carpeta-pie { grid-template-columns: 1fr; }
   .pestana { padding: 7px 14px; font-size: 14px; }
   .carrusel-boton { display: none; }
   .reproductor--ig { height: min(700px, 82vh); }

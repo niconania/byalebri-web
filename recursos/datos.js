@@ -70,24 +70,47 @@ window.ALEBRI = {
   //    pantalla completa. Los botones salen de "pestanas" [{ id, titulo,
   //    imagenes | video | pendiente, forma: 'grilla', destacadas }]; si no hay,
   //    queda uno solo, "Identidad visual", con "imagenes" (y "secciones").
-  //    El botón elegido queda en el enlace (#redes-sociales).
+  //    El botón elegido queda en el enlace (#redes-sociales). 13 dic: un botón
+  //    también puede llevar el video del proyecto (reproductor: true, los
+  //    cortos), publicaciones de Instagram ("ig", o una ya abierta en
+  //    "igAbierto") o clips de su proceso ("videos", como las piezas de una
+  //    carpeta).
   //  - 'lado': el título con lo que hizo al lado; a la izquierda el video y a la
-  //    derecha sus láminas o publicaciones (Quemadito y los videos de Instagram).
+  //    derecha sus láminas o publicaciones (los videos de Instagram). Con
+  //    "paginas", a la izquierda van esas páginas en grande, de a una; con
+  //    "igLado", a la derecha va ese post ya abierto (Ilustración con la UMA).
+  //  - 'carpeta' (13 dic): el texto al lado del título y, a todo el ancho, las
+  //    piezas por secciones: "bloques" [{ titulo, forma: 'horizontal', items }].
+  //    Cada pieza es { ig | youtube | behance (con su imagen en "img"), texto,
+  //    nota, encuadre } y se abre ahí mismo. Debajo, "Ver más contenido" con los
+  //    enlaces. Con "video" (Quemadito), el video va a la izquierda y las
+  //    secciones a la derecha.
   //  - 'marcas': redes sociales en cuadrícula: un botón por marca y, al tocarlo,
   //    se despliegan debajo sus publicaciones en un carrusel.
+  // "alias": las direcciones viejas de proyectos que ahora van dentro de una
+  // carpeta (proyecto.html?p=the-one abre los lyric videos).
   // "ig" son publicaciones de Instagram: su miniatura está en img/ig/<código>.webp
   // y al tocarla se abre la publicación. El año de esas publicaciones sale de la
   // fecha en que se publicaron.
   proyectos: [
     {
-      id: 'raices', area: 'cine', tambien: ['animacion'], sub: ['cortometrajes', '2d'], titulo: 'Raíces', tipo: 'Cortometraje animado', anio: '2023',
+      // 13 dic: los cortos van como LCP: el texto a la izquierda y, a la derecha,
+      // un botón para el corto y otro para su proceso (las láminas de su portafolio).
+      id: 'raices', area: 'cine', tambien: ['animacion'], sub: ['cortometrajes', '2d'], titulo: 'Raíces', tipo: 'Cortometraje animado', anio: '2023', plantilla: 'identidad',
       portada: 'portadas/raices.webp', destacado: true,
       premio: 'Mención Especial · Cortoscopio 2023',
       texto: 'Un corto animado sobre la tala de árboles en Caracas y sus consecuencias para la fauna de la ciudad. Fue selección oficial de Cortoscopio 2023, el concurso de la Unión Europea en Venezuela y Oportunidad AC, y recibió una Mención Especial del jurado en la categoría Juventud y Medio Ambiente.',
       proceso: ['Historia y guion', 'Diseño de personajes', 'Storyboard', 'Rigging y animación en After Effects'],
       video: { tipo: 'youtube', id: 'TQ5DnfnzFUA' },
-      extras: [{ tipo: 'behance', id: 'QvHjIcdDuSy' }, { tipo: 'behance', id: 'HfQyxmgNyVg' }],
-      imagenes: ['raices/01.webp', 'raices/02.webp', 'raices/03.webp', 'raices/04.webp', 'raices/05.webp', 'raices/06.webp', 'raices/07.webp', 'raices/08.webp', 'raices/09.webp', 'raices/10.webp'],
+      pestanas: [
+        { id: 'cortometraje', titulo: 'Cortometraje', reproductor: true },
+        { id: 'proceso', titulo: 'Proceso', imagenes: ['raices/01.webp', 'raices/02.webp', 'raices/03.webp', 'raices/04.webp', 'raices/05.webp', 'raices/06.webp', 'raices/07.webp', 'raices/08.webp', 'raices/09.webp', 'raices/10.webp'],
+          // Los clips de su making of en Behance (antes salían como "Video 2" y "Video 3" debajo del corto).
+          videos: [
+            { behance: 'QvHjIcdDuSy', img: 'behance/QvHjIcdDuSy.webp', texto: 'Primera prueba de animación y resultado final' },
+            { behance: 'HfQyxmgNyVg', img: 'behance/HfQyxmgNyVg.webp', texto: 'Del storyboard al resultado final' },
+          ] },
+      ],
       herramientas: ['After Effects', 'Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'Ver en YouTube', url: 'https://www.youtube.com/watch?v=TQ5DnfnzFUA' }, { texto: 'Making of en Behance', url: 'https://www.behance.net/gallery/188360267/Raices-Cortometraje-Animado' }],
     },
@@ -159,12 +182,14 @@ window.ALEBRI = {
       enlaces: [{ texto: 'Instagram · @outline.ve', url: 'https://www.instagram.com/outline.ve/' }],
     },
     {
-      // 11 dic: llegó su manual por Drive. El texto sale de sus láminas; falta el año.
-      id: 'souvenir', area: 'diseno', sub: ['identidad'], titulo: 'Souvenir', tipo: 'Rediseño de identidad visual', anio: '', plantilla: 'identidad',
+      // 11 dic: llegó su manual por Drive. El texto sale de sus láminas. 13 dic: es
+      // de 2024 y lo hizo en Photoshop e Illustrator.
+      id: 'souvenir', area: 'diseno', sub: ['identidad'], titulo: 'Souvenir', tipo: 'Rediseño de identidad visual', anio: '2024', plantilla: 'identidad',
       portada: 'portadas/souvenir.webp',
       texto: 'Rediseño del logo de Souvenir by Susana Carolina, una marca de accesorios femeninos: la S de Susana y la S de Souvenir se juntan en el isotipo, que reconstruí con cuadrículas y circunferencias, con una serif elegante, una paleta nueva y sus aplicaciones.',
       proceso: ['Análisis y tratamiento', 'Construcción del isotipo', 'Moodboard, paleta y tipografías', 'Aplicaciones y mockups'],
       imagenes: ['souvenir/01.webp', 'souvenir/02.webp', 'souvenir/03.webp', 'souvenir/04.webp', 'souvenir/05.webp', 'souvenir/06.webp', 'souvenir/07.webp', 'souvenir/08.webp', 'souvenir/09.webp', 'souvenir/10.webp', 'souvenir/11.webp', 'souvenir/12.webp', 'souvenir/13.webp', 'souvenir/14.webp'],
+      herramientas: ['Photoshop', 'Illustrator'],
     },
     {
       id: 'bake-the-cake', area: 'diseno', sub: ['identidad', 'ilustracion'], titulo: 'Bake The Cake', tipo: 'Rebranding y menú ilustrado', anio: '2021', plantilla: 'identidad',
@@ -218,58 +243,100 @@ window.ALEBRI = {
     },
 
     {
-      id: 'barril', area: 'cine', tambien: ['animacion'], sub: ['cortometrajes', '2d'], titulo: 'El Barril de Amontillado', tipo: 'Cortometraje animado', anio: '2023',
+      id: 'barril', area: 'cine', tambien: ['animacion'], sub: ['cortometrajes', '2d'], titulo: 'El Barril de Amontillado', tipo: 'Cortometraje animado', anio: '2023', plantilla: 'identidad',
       portada: 'portadas/barril.webp',
       texto: 'Corto animado en equipo basado en el cuento de Edgar Allan Poe: adaptación a guion, guion técnico, storyboard, fondos, diseño de personajes, rigging y animación.',
       proceso: ['Guion y guion técnico', 'Storyboard', 'Fondos y personajes', 'Rigging, animación y edición'],
       video: { tipo: 'youtube', id: 'RP6w4X-jmvk' },
-      extras: [{ tipo: 'behance', id: 'C3S53KBJSGP' }, { tipo: 'behance', id: '7iVcgnHGSzE' }],
-      imagenes: ['barril/01.webp', 'barril/02.webp', 'barril/03.webp', 'barril/04.webp', 'barril/05.webp', 'barril/06.webp', 'barril/07.webp', 'barril/08.webp', 'barril/09.webp', 'barril/10.webp', 'barril/11.webp', 'barril/12.webp', 'barril/13.webp', 'barril/14.webp'],
+      pestanas: [
+        { id: 'cortometraje', titulo: 'Cortometraje', reproductor: true },
+        { id: 'proceso', titulo: 'Proceso', imagenes: ['barril/01.webp', 'barril/02.webp', 'barril/03.webp', 'barril/04.webp', 'barril/05.webp', 'barril/06.webp', 'barril/07.webp', 'barril/08.webp', 'barril/09.webp', 'barril/10.webp', 'barril/11.webp', 'barril/12.webp', 'barril/13.webp', 'barril/14.webp'],
+          videos: [
+            { behance: 'C3S53KBJSGP', img: 'behance/C3S53KBJSGP.webp', texto: 'Animando en After Effects' },
+            { behance: '7iVcgnHGSzE', img: 'behance/7iVcgnHGSzE.webp', texto: 'De la referencia en video a la animación', encuadre: 'center 100%' },
+          ] },
+      ],
       herramientas: ['After Effects', 'Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'Ver en YouTube', url: 'https://www.youtube.com/watch?v=RP6w4X-jmvk' }, { texto: 'Making of en Behance', url: 'https://www.behance.net/gallery/175283777/El-Barril-de-Amontillado-Cortometraje-Animado' }],
     },
     {
-      id: 'caramelin', area: 'cine', tambien: ['animacion'], sub: ['cortometrajes', '2d'], titulo: 'Caramelín', tipo: 'Cortometraje animado 2D', anio: '2023',
+      // 13 dic: no tiene proceso, así que lleva solo el botón del corto, en grande.
+      // El reproductor de Instagram no pasa de ~540 px: el video es el de su post
+      // (720p, con sonido), servido desde la web.
+      id: 'caramelin', area: 'cine', tambien: ['animacion'], sub: ['cortometrajes', '2d'], titulo: 'Caramelín', tipo: 'Cortometraje animado 2D', anio: '2023', plantilla: 'identidad',
       portada: 'ig/CoJAoYzj1VB.webp',
       texto: 'Cortometraje animado en 2D.',
-      video: { tipo: 'instagram', id: 'CoJAoYzj1VB' },
+      video: { tipo: 'archivo', src: 'video/caramelin.mp4', poster: 'ig/CoJAoYzj1VB.webp', sonido: true },
+      pestanas: [{ id: 'cortometraje', titulo: 'Cortometraje', reproductor: true }],
       enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/CoJAoYzj1VB/' }],
     },
     {
-      id: 'hidden-moves', area: 'cine', tambien: ['animacion'], sub: ['cortometrajes', '3d'], titulo: 'Hidden Moves', tipo: 'Corto experimental 3D', anio: '2017',
+      // 13 dic: lo hizo en Autodesk Maya; el proceso (su post de Instagram) va en su botón.
+      id: 'hidden-moves', area: 'cine', tambien: ['animacion'], sub: ['cortometrajes', '3d'], titulo: 'Hidden Moves', tipo: 'Corto experimental 3D', anio: '2017', plantilla: 'identidad',
       portada: 'portadas/hidden-moves.webp',
       texto: 'Corto experimental en animación 3D.',
       video: { tipo: 'youtube', id: 'HnRqYI3zqC0' },
-      ig: [{ id: 'Bc_T5HanUIM', texto: 'Proceso' }],
+      pestanas: [
+        { id: 'cortometraje', titulo: 'Cortometraje', reproductor: true },
+        { id: 'proceso', titulo: 'Proceso', igAbierto: 'Bc_T5HanUIM' },
+      ],
+      herramientas: ['Autodesk Maya'],
       enlaces: [{ texto: 'Ver en YouTube', url: 'https://www.youtube.com/watch?v=HnRqYI3zqC0' }, { texto: 'El proceso en Instagram', url: 'https://www.instagram.com/p/Bc_T5HanUIM/' }],
     },
     {
-      id: 'negozoo', area: 'cine', sub: ['documentales'], titulo: 'Negozoo', tipo: 'Documental', anio: '2019',
+      id: 'negozoo', area: 'cine', sub: ['documentales'], titulo: 'Negozoo', tipo: 'Documental', anio: '2019', plantilla: 'identidad',
       portada: 'portadas/negozoo.webp',
       texto: 'Documental hecho en equipo.',
       video: { tipo: 'youtube', id: '7pJ6t7Y-fP4' },
+      pestanas: [{ id: 'documental', titulo: 'Documental', reproductor: true }],
       enlaces: [{ texto: 'Ver en YouTube', url: 'https://www.youtube.com/watch?v=7pJ6t7Y-fP4' }],
     },
     {
       // 11 dic: "el otro documental". Todavía no se estrena; ella pasa el póster y
       // le pregunta a la profesora si puede mostrar los motion graphics que hizo.
-      id: 'las-evas', area: 'cine', tambien: ['animacion'], sub: ['documentales', 'motion'], titulo: 'Las Evas', tipo: 'Documental · motion graphics', anio: '',
+      id: 'las-evas', area: 'cine', tambien: ['animacion'], sub: ['documentales', 'motion'], titulo: 'Las Evas', tipo: 'Documental · motion graphics', anio: '', plantilla: 'identidad',
       pendiente: 'Por estrenar · póster por agregar',
       texto: 'Un documental que todavía no se ha estrenado. Hice sus motion graphics.',
+      pestanas: [{ id: 'documental', titulo: 'Documental', pendiente: 'El póster y los motion graphics que hice.' }],
     },
     {
       // 11 dic: su logo de portada. El video es la lista de videos largos del canal
       // (UULF + el id del canal sin "UC"): YouTube muestra primero el más nuevo, así
       // que cuando suben un episodio aparece solo. Ojo: esa lista también trae los
       // vlogs del canal; en Hostinger se puede filtrar solo los "EP #" con su RSS.
-      // "Escena poscréditos con alebri" es su sección: la de 1984 está en su Instagram.
-      id: 'podcast', area: 'contenido', tambien: ['cine'], sub: ['podcast-cine', 'cultura'], titulo: 'Quemadito Podcast', tituloCorto: 'Quemadito', tipo: 'Podcast en video · co-creadora y host', anio: '2025', plantilla: 'lado',
+      // 13 dic (su boceto): el texto al lado del título; a la izquierda el último
+      // episodio, que arranca solo (sin sonido), con los enlaces debajo; a la derecha,
+      // por secciones: escenas poscréditos, carruseles y colaboraciones (Golden y Los
+      // Costillas). Todo es de @quemadito.podcast salvo el top 10 (con @coquito.creative)
+      // y el rewind de Golden (publicado por @goldensabores).
+      id: 'podcast', area: 'contenido', tambien: ['cine'], sub: ['podcast-cine', 'cultura'], titulo: 'Quemadito Podcast', tituloCorto: 'Quemadito', tipo: 'Podcast en video · co-creadora y host', anio: '2025', plantilla: 'carpeta',
       portada: 'portadas/quemadito.webp',
-      video: { tipo: 'youtube-lista', id: 'UULFu4KV_PTlc76yrCgIikR7rg', poster: 'redes/quemadito-logo.webp', titulo: 'El último episodio' },
+      video: { tipo: 'youtube-lista', id: 'UULFu4KV_PTlc76yrCgIikR7rg', poster: 'redes/quemadito-logo.webp', titulo: 'El último episodio', solo: true },
       texto: 'Quemadito es el podcast que co-creé y conduzco desde febrero de 2025: episodios dedicados al análisis, el disfrute y la difusión del cine. Me encargo de la conceptualización, la producción, la identidad gráfica y la estrategia de contenido, e investigo cada película desde una mirada analítica y de autor.',
-      ig: [{ id: 'DUyw4MjkZKL', texto: 'Escena poscréditos · 1984' }, { id: 'DXrz17lFiXx', texto: 'Carrusel · Gaslight' }, { id: 'DXffwqgFma9', texto: 'Carrusel · Si te gustaron estas películas' }],
-      masPendiente: 'Más escenas poscréditos',
-      enlaces: [{ texto: 'Canal de YouTube · @QuemaditoPodcast', url: 'https://www.youtube.com/@QuemaditoPodcast' }, { texto: 'Último episodio: ¿Obsession es la sorpresa del año? (EP #64)', url: 'https://www.youtube.com/watch?v=BhVFAS8F6kk' }],
+      bloques: [
+        { titulo: 'Escenas poscréditos', items: [
+          { ig: 'DUYNUiKjInv', texto: 'Amistad de una década' },
+          { ig: 'DTyJTbAEcQh', texto: 'Las nominaciones al Oscar' },
+          { ig: 'DNeSStVxjtO', texto: 'Otro viernes de locos' },
+          { ig: 'DMoZ8cdoIW3', texto: 'Los 4 Fantásticos' },
+          { ig: 'DX42jpyBuMm', texto: 'Lo que vimos en abril' },
+          { ig: 'DdPbsJLy7P0', texto: 'Cómo ganarle a Ticketmaster' },
+          { ig: 'DUyw4MjkZKL', texto: '1984 y The Secret Agent' },
+        ] },
+        { titulo: 'Carruseles', items: [
+          { ig: 'DZ8NquQiGjE', texto: 'Sigue el emoji' },
+          { ig: 'DXffwqgFma9', texto: 'Si te gustaron estas películas' },
+          { ig: 'DTSE435DGg2', texto: 'Mi top 10 de 2025' },
+          { ig: 'DXrz17lFiXx', texto: 'Gaslight' },
+        ] },
+        { titulo: 'Colaboraciones', items: [
+          { ig: 'DNyxQZ54uwJ', texto: 'Golden · nuestro primer gifting' },
+          { ig: 'DS7xdk2kdB7', texto: 'Golden · un viaje vintage' },
+          { ig: 'DV4GeekEYz8', texto: 'Los Costillas · predicciones al Oscar' },
+          { youtube: 'Zpjc4Z9pPBg', texto: 'Los Costillas · EP #56 en YouTube' },
+        ] },
+      ],
+      enlaces: [{ texto: 'Canal de YouTube · @QuemaditoPodcast', url: 'https://www.youtube.com/@QuemaditoPodcast' }, { texto: 'Instagram · @quemadito.podcast', url: 'https://www.instagram.com/quemadito.podcast/' }, { texto: 'Último episodio: ¿Obsession es la sorpresa del año? (EP #64)', url: 'https://www.youtube.com/watch?v=BhVFAS8F6kk' }],
     },
 
     {
@@ -281,92 +348,88 @@ window.ALEBRI = {
       enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/177248039/Demo-Reel-Animacion' }],
     },
     {
-      id: 'the-one', area: 'animacion', sub: ['lyric', 'tradicional'], titulo: 'the 1', tipo: 'Lyric video · animación tradicional', anio: '2023',
+      // 13 dic: "son demasiadas cosas": los cinco lyric videos van juntos en una
+      // carpeta, como Análisis y reflexiones. Los enlaces viejos de cada uno
+      // (proyecto.html?p=the-one…) llevan aquí.
+      id: 'lyric-videos', alias: ['the-one', 'starting-line', 'pretty', 'haunted-mansion', 'mi-suerte'], area: 'animacion', sub: ['lyric', 'tradicional', '2d'], titulo: 'Lyric videos', tipo: 'Animación tradicional y 2D', anio: '2020–2026', plantilla: 'carpeta',
       portada: 'ig/CwlnqMVLL1H.webp', vertical: true, encuadre: 'center 41%',
-      texto: 'Lyric video de "the 1", de Taylor Swift, en animación tradicional.',
-      video: { tipo: 'instagram', id: 'CwlnqMVLL1H' },
-      ig: [{ id: 'CwwP58xsjms', texto: 'Proceso · los dibujos' }, { id: 'Cw3Wsp5Oa9S', texto: 'Proceso · cómo lo hicimos' }],
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/CwlnqMVLL1H/' }],
+      texto: 'Los lyric videos que he animado, en animación tradicional y en 2D. Toca uno para verlo.',
+      bloques: [
+        { items: [
+          { ig: 'DezXRBDsOuC', texto: 'Starting Line', nota: 'Animación tradicional · 2026' },
+          { ig: 'DfnVPTzA1BT', texto: 'Pretty', nota: 'Animación tradicional · 2026' },
+          { ig: 'CwlnqMVLL1H', texto: 'the 1 · Taylor Swift', nota: 'Animación tradicional · 2023' },
+          { ig: 'CHBvDUcDLXa', texto: 'Haunted Mansion', nota: 'Animación 2D · 2020' },
+          { ig: 'CFDjEtPDXZz', texto: 'Mi suerte', nota: 'Animación 2D · 2020' },
+        ] },
+        { titulo: 'El proceso de the 1', items: [
+          { ig: 'CwwP58xsjms', texto: 'Los dibujos' },
+          { ig: 'Cw3Wsp5Oa9S', texto: 'Cómo lo hicimos' },
+        ] },
+      ],
+      enlaces: [{ texto: 'Instagram · @byalebri', url: 'https://www.instagram.com/byalebri/' }],
     },
     {
-      id: 'starting-line', area: 'animacion', sub: ['lyric', 'tradicional'], titulo: 'Starting Line', tipo: 'Lyric video · animación tradicional', anio: '2026',
-      portada: 'ig/DezXRBDsOuC.webp', vertical: true,
-      texto: 'Lyric video en animación tradicional.',
-      video: { tipo: 'instagram', id: 'DezXRBDsOuC' },
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/DezXRBDsOuC/' }],
-    },
-    {
-      id: 'pretty', area: 'animacion', sub: ['lyric', 'tradicional'], titulo: 'Pretty', tipo: 'Lyric video · animación tradicional', anio: '2026',
-      portada: 'ig/DfnVPTzA1BT.webp',
-      texto: 'Lyric video en animación tradicional.',
-      video: { tipo: 'instagram', id: 'DfnVPTzA1BT' },
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/DfnVPTzA1BT/' }],
-    },
-    {
-      id: 'haunted-mansion', area: 'animacion', sub: ['lyric', '2d'], titulo: 'Haunted Mansion', tipo: 'Lyric video · animación 2D', anio: '2020',
-      portada: 'ig/CHBvDUcDLXa.webp',
-      texto: 'Lyric video de "Grim Grinning Ghosts", la canción de Haunted Mansion, en animación 2D.',
-      video: { tipo: 'instagram', id: 'CHBvDUcDLXa' },
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/CHBvDUcDLXa/' }],
-    },
-    {
-      id: 'mi-suerte', area: 'animacion', sub: ['lyric', '2d'], titulo: 'Mi suerte', tipo: 'Lyric video · animación 2D', anio: '2020',
-      portada: 'ig/CFDjEtPDXZz.webp', vertical: true,
-      texto: 'Lyric video de "Mi suerte" en animación 2D.',
-      video: { tipo: 'instagram', id: 'CFDjEtPDXZz' },
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/CFDjEtPDXZz/' }],
-    },
-    {
-      id: 'negocio-de-la-vida', area: 'animacion', sub: ['intro-podcast'], titulo: 'El Negocio de la Vida', tipo: 'Intro animada de podcast', anio: '2021',
+      // 13 dic: las dos intros en un solo cuadro, con el mismo display.
+      id: 'intros-podcast', alias: ['negocio-de-la-vida', 'energia-que-cura'], area: 'animacion', sub: ['intro-podcast'], titulo: 'Intros para podcast', tipo: 'Intros animadas', anio: '2021', plantilla: 'carpeta',
       portada: 'portadas/intro-negocio-de-la-vida.webp',
-      texto: 'Intro animada para el podcast El Negocio de la Vida.',
-      video: { tipo: 'behance', id: 'R5VxTqSF6_B' },
+      texto: 'Dos intros animadas para podcasts: El Negocio de la Vida y Energía que Cura. Toca una para verla.',
+      bloques: [
+        { forma: 'horizontal', items: [
+          { behance: 'R5VxTqSF6_B', img: 'portadas/intro-negocio-de-la-vida.webp', texto: 'El Negocio de la Vida' },
+          { behance: 'Ts9NPTPPXYy', img: 'portadas/intro-energia-que-cura.webp', texto: 'Energía que Cura' },
+        ] },
+      ],
       herramientas: ['After Effects', 'Illustrator'],
-      enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/126431985/Intro-Animada-El-Negocio-de-la-Vida-Podcast' }],
-    },
-    {
-      id: 'energia-que-cura', area: 'animacion', sub: ['intro-podcast'], titulo: 'Energía que Cura', tipo: 'Intro animada de podcast', anio: '2021',
-      portada: 'portadas/intro-energia-que-cura.webp',
-      texto: 'Intro animada para Energía que Cura.',
-      video: { tipo: 'behance', id: 'Ts9NPTPPXYy' },
-      herramientas: ['After Effects', 'Illustrator'],
-      enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/126432731/Intro-Animada-Energia-que-Cura' }],
+      enlaces: [
+        { texto: 'El Negocio de la Vida en Behance', url: 'https://www.behance.net/gallery/126431985/Intro-Animada-El-Negocio-de-la-Vida-Podcast' },
+        { texto: 'Energía que Cura en Behance', url: 'https://www.behance.net/gallery/126432731/Intro-Animada-Energia-que-Cura' },
+      ],
     },
 
     {
-      id: 'arte', area: 'contenido', sub: ['arte'], titulo: 'Arte e ilustración', tipo: 'Publicaciones en Instagram', anio: '2024–2026',
+      // 13 dic: Arte, Análisis, Golden y Los Costillas van como carpeta: el texto al
+      // lado del título, las publicaciones a todo el ancho y debajo "Ver más
+      // contenido". Ya no sale la portada gigante abajo.
+      id: 'arte', area: 'contenido', sub: ['arte'], titulo: 'Arte e ilustración', tipo: 'Publicaciones en Instagram', anio: '2024–2026', plantilla: 'carpeta',
       portada: 'ig/DAZWz7WSkHZ.webp',
       texto: 'Ilustraciones y arte que publico en mi Instagram.',
-      ig: [{ id: 'DAZWz7WSkHZ', texto: 'Hay conexiones tan fuertes' }, { id: 'C-TXxaiy2m3', texto: 'Ilustración' }, { id: 'DKxtfTCpIEc', texto: 'Ilustración' }, { id: 'DFY8pEPvrtb', texto: 'Con la Universidad Monteávila' }, { id: 'DZqhPL0glKF', texto: 'Arte' }],
-      enlaces: [{ texto: 'Mi Instagram', url: 'https://www.instagram.com/byalebri/' }],
+      bloques: [{ items: [{ ig: 'DAZWz7WSkHZ', texto: 'Hay conexiones tan fuertes' }, { ig: 'C-TXxaiy2m3', texto: 'Ilustración' }, { ig: 'DKxtfTCpIEc', texto: 'Ilustración' }, { ig: 'DFY8pEPvrtb', texto: 'Con la Universidad Monteávila' }, { ig: 'DZqhPL0glKF', texto: 'Arte' }] }],
+      enlaces: [{ texto: 'Instagram · @byalebri', url: 'https://www.instagram.com/byalebri/' }],
     },
     {
-      id: 'analisis', area: 'contenido', tambien: ['cine'], sub: ['reflexiones', 'capsulas'], titulo: 'Análisis y reflexiones', tipo: 'Videos y publicaciones', anio: '2024–2026',
+      id: 'analisis', area: 'contenido', tambien: ['cine'], sub: ['reflexiones', 'capsulas'], titulo: 'Análisis y reflexiones', tipo: 'Videos y publicaciones', anio: '2024–2026', plantilla: 'carpeta',
       portada: 'ig/DUyw4MjkZKL.webp', vertical: true, encuadre: 'center 62%',
       texto: 'Mis análisis de cine y mis reflexiones, en video y en publicaciones.',
-      ig: [{ id: 'DUyw4MjkZKL', texto: '1984' }, { id: 'DDIpFwvS3Fp', texto: 'Civil War' }, { id: 'C5haum_rgsB', texto: 'La animación no es un género' }, { id: 'Df0hk1NxZFm', texto: 'No es que no te guste leer' }, { id: 'DEBNETnyra0', texto: 'The magic of filling places' }],
-      enlaces: [{ texto: 'Mi Instagram', url: 'https://www.instagram.com/byalebri/' }],
+      bloques: [{ items: [{ ig: 'DUyw4MjkZKL', texto: '1984 y The Secret Agent' }, { ig: 'DDIpFwvS3Fp', texto: 'Civil War' }, { ig: 'C5haum_rgsB', texto: 'La animación no es un género' }, { ig: 'Df0hk1NxZFm', texto: 'No es que no te guste leer' }, { ig: 'DEBNETnyra0', texto: 'The magic of filling places' }] }],
+      enlaces: [{ texto: 'Instagram · @byalebri', url: 'https://www.instagram.com/byalebri/' }, { texto: 'TikTok · @byalebri', url: 'https://www.tiktok.com/@byalebri' }],
     },
     {
-      id: 'golden', area: 'contenido', sub: ['colaboraciones'], titulo: 'Golden', tipo: 'Colaboración con marca', anio: '2025',
+      // Colaboración de Quemadito: el gifting (25 ago 2025) y el "viaje vintage" que
+      // publicó Golden (31 dic 2025).
+      id: 'golden', area: 'contenido', sub: ['colaboraciones'], titulo: 'Golden', tipo: 'Colaboración con marca', anio: '2025', plantilla: 'carpeta',
       portada: 'ig/DNyxQZ54uwJ.webp', vertical: true, encuadre: 'center 58%',
-      texto: 'Contenido que hicimos con Golden.',
-      ig: [{ id: 'DNyxQZ54uwJ', texto: 'Colaboración' }, { id: 'DS7xdk2kdB7', texto: 'Colaboración' }],
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/DNyxQZ54uwJ/' }],
+      texto: 'Contenido que hicimos en Quemadito con Golden: nuestro primer gifting y un viaje vintage.',
+      bloques: [{ items: [{ ig: 'DNyxQZ54uwJ', texto: 'Nuestro primer gifting' }, { ig: 'DS7xdk2kdB7', texto: 'Un viaje vintage' }] }],
+      enlaces: [{ texto: 'Golden · @goldensabores', url: 'https://www.instagram.com/goldensabores/' }, { texto: 'Quemadito · @quemadito.podcast', url: 'https://www.instagram.com/quemadito.podcast/' }],
     },
     {
-      id: 'los-costillas', area: 'contenido', sub: ['colaboraciones'], titulo: 'Los Costillas', tipo: 'Colaboración con marca', anio: '2026',
+      // 13 dic: también hicieron juntos sus predicciones de los Oscar en YouTube (EP #56).
+      id: 'los-costillas', area: 'contenido', sub: ['colaboraciones'], titulo: 'Los Costillas', tipo: 'Colaboración con marca', anio: '2026', plantilla: 'carpeta',
       portada: 'ig/DV4GeekEYz8.webp', vertical: true,
-      texto: 'Contenido que hicimos con Los Costillas.',
-      ig: [{ id: 'DV4GeekEYz8', texto: 'Colaboración' }],
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/DV4GeekEYz8/' }],
+      texto: 'Con Los Costillas hicimos en Quemadito nuestras predicciones de los Oscar 2026, en Instagram y en un episodio en YouTube.',
+      bloques: [{ items: [{ ig: 'DV4GeekEYz8', texto: 'Predicciones al Oscar' }, { youtube: 'Zpjc4Z9pPBg', texto: '¿Quién ganará los Oscars 2026? · EP #56' }] }],
+      enlaces: [{ texto: 'Ver el episodio en YouTube', url: 'https://www.youtube.com/watch?v=Zpjc4Z9pPBg' }, { texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/DV4GeekEYz8/' }],
     },
     {
-      id: 'monteavila', area: 'contenido', sub: ['colaboraciones', 'arte'], titulo: 'Ilustración con la UMA', tipo: 'Colaboración · Universidad Monteávila', anio: '2025',
+      // 13 dic: la ilustración lo más grande posible, pasando sus páginas (las 7 del
+      // carrusel de Instagram, en img/proyectos/monteavila/), y el proceso al lado.
+      id: 'monteavila', area: 'contenido', sub: ['colaboraciones', 'arte'], titulo: 'Ilustración con la UMA', tipo: 'Colaboración · Universidad Monteávila', anio: '2025', plantilla: 'lado',
       portada: 'ig/DFY8pEPvrtb.webp',
       texto: 'Una ilustración que hicimos con la Universidad Monteávila, y su proceso.',
-      ig: [{ id: 'DFY8pEPvrtb', texto: 'La ilustración' }, { id: 'DF3zpvwSdMb', texto: 'Proceso' }],
-      enlaces: [{ texto: 'Ver en Instagram', url: 'https://www.instagram.com/p/DFY8pEPvrtb/' }],
+      paginas: ['monteavila/01.webp', 'monteavila/02.webp', 'monteavila/03.webp', 'monteavila/04.webp', 'monteavila/05.webp', 'monteavila/06.webp', 'monteavila/07.webp'],
+      igLado: { id: 'DF3zpvwSdMb', titulo: 'Proceso' },
+      enlaces: [{ texto: 'La ilustración en Instagram', url: 'https://www.instagram.com/p/DFY8pEPvrtb/' }, { texto: 'El proceso en Instagram', url: 'https://www.instagram.com/p/DF3zpvwSdMb/' }],
     },
     {
       id: 'tiktok', area: 'contenido', sub: ['lifestyle'], titulo: 'TikTok', tipo: 'Lifestyle · mi día a día', anio: '',
