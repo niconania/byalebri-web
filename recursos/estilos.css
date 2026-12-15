@@ -609,6 +609,9 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .carrusel--posts .carrusel-pista { gap: 10px; }
 .carrusel--posts .carrusel-pista .ampliar { border-radius: 8px; }
 .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 50px) / 6 * 1.2); }
+/* 14 dic: en el botón Redes sociales de una ficha, la lámina general más chica y los posts de a 4 */
+.identidad-primeras--vista { grid-template-columns: repeat(var(--n, 1), minmax(0, 520px)); gap: 10px; background: none; }
+.panel-pestana .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 30px) / 4 * 1.25); }
 
 /* Visor a pantalla completa: las láminas una debajo de otra, como un PDF en Drive */
 .visor { width: 100vw; max-width: none; height: 100vh; max-height: none; margin: 0; border-radius: 0; background: rgba(17, 17, 17, .94); box-shadow: none; }
@@ -617,6 +620,13 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .visor-pista > div { scroll-margin-top: 56px; }
 .visor-pista img { width: auto; height: auto; max-width: 100%; max-height: 88vh; margin: 0 auto; }
 .visor-cerrar { position: fixed; top: 12px; right: 16px; z-index: 1; }
+/* 14 dic: los posts de redes se ven uno al lado del otro, en grande, y se deslizan */
+.visor--horizontal .visor-pista { display: flex; align-items: center; gap: 28px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 56px 10vw; }
+.visor--horizontal .visor-pista > div { flex: none; scroll-snap-align: center; }
+.visor--horizontal .visor-pista img { width: auto; height: calc(100vh - 120px); max-width: 80vw; object-fit: contain; margin: 0; border-radius: 6px; }
+.visor-flecha { position: fixed; top: 50%; right: 16px; z-index: 1; display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #fff; color: var(--tinta); cursor: pointer; transform: translateY(-50%); box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
+.visor-flecha--atras { right: auto; left: 16px; }
+.visor-flecha .icono { width: 22px; height: 22px; }
 .modal--ig { width: min(480px, calc(100% - 24px)); height: min(860px, calc(100vh - 32px)); padding: 52px 0 0; }
 .modal--ig[open] { display: grid; grid-template-rows: 1fr auto; }
 .modal--ig iframe { width: 100%; height: 100%; border: 0; }
@@ -651,7 +661,12 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 
 /* Ilustración con la UMA: sus páginas en grande, de a una, y el proceso al lado */
 /* La columna de las páginas (4:5) mide lo que deja el alto de la pantalla, sin bandas a los lados. */
-.ficha-al-lado--paginas { grid-template-columns: min(calc((100vh - 190px) * .8), 56%) minmax(0, 1fr); }
+/* 14 dic (la UMA): páginas | proceso | texto, con las etiquetas a la misma altura y el proceso tan alto como la ilustración */
+.ficha-al-lado--paginas { grid-template-columns: min(calc((100vh - 240px) * .8), 42%) minmax(300px, 380px) minmax(0, 1fr); gap: 32px; align-items: stretch; }
+.lado-proceso { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.lado-proceso .reproductor--ig { align-self: stretch; }
+.lado-proceso .reproductor--ig { flex: 1; height: auto; min-height: 520px; max-width: none; margin-bottom: 0; }
+.ficha-al-lado--paginas .lado-contenido { padding-top: 44px; }
 .carrusel--paginas { margin-top: 0; }
 .carrusel--paginas .carrusel-pista { gap: 0; padding-bottom: 0; border-radius: var(--radio); }
 .carrusel--paginas .carrusel-pista .ampliar { width: 100%; border-radius: 0; background: none; }
@@ -667,7 +682,12 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 .carpeta-cabeza h1 { font-size: clamp(42px, 5vw, 76px); }
 .carpeta-cabeza .ficha-meta { margin-top: 10px; }
 .carpeta-cabeza .ficha-texto { font-size: 18px; }
+/* 14 dic: sin subtítulo; el texto debajo del título y "Ver más contenido" a la derecha, arriba */
+.carpeta-cabeza--enlaces { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.carpeta-cabeza--enlaces .ficha-texto { max-width: 780px; margin-top: 14px; }
+.carpeta-enlaces { grid-auto-flow: column; gap: 22px 56px; margin-top: 12px; }
 .carpeta-bloques { display: grid; gap: 30px; min-width: 0; }
+.ficha-cabeza--carpeta + .carpeta-bloques { padding-bottom: 60px; }
 .carpeta-titulo { justify-self: start; display: inline-block; margin: 0 0 12px; padding: 6px 15px; border-radius: 999px; background: var(--acento); color: var(--sobre-acento); font-size: 14px; font-weight: 700; }
 .carpeta-grilla { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 14px; }
 .carpeta-grilla--horizontal .post { aspect-ratio: 16 / 9; }
@@ -675,7 +695,6 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 .post-play { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--tinta); transform: translate(-50%, -60%); box-shadow: 0 8px 22px rgba(0, 0, 0, .3); transition: transform .25s; }
 .post-play .icono { width: 22px; height: 22px; margin-left: 3px; fill: currentColor; stroke: none; }
 .post:hover .post-play { transform: translate(-50%, -60%) scale(1.08); }
-.carpeta-pie { grid-template-columns: repeat(auto-fit, minmax(240px, max-content)); gap: 22px 70px; margin: 34px 0 60px; }
 /* Con video (Quemadito): el video y sus enlaces a la izquierda; las secciones a la derecha */
 .carpeta-con-video { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: 60px; }
 .carpeta-video .reproductor { margin-bottom: 0; }
@@ -719,6 +738,13 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .seccion { padding: 70px 0; }
   .presentacion-fila, .premios-grilla, .sobre-grilla, .contacto-grilla, .ficha-grilla, .ficha-identidad, .ficha-al-lado, .marcas-cabeza, .carpeta-cabeza, .carpeta-con-video { grid-template-columns: 1fr; gap: 34px; }
   .carpeta-cabeza { gap: 18px; }
+  .carpeta-enlaces { grid-auto-flow: row; margin-top: 0; }
+  .visor--horizontal .visor-pista { gap: 14px; padding: 56px 7vw; }
+  .visor--horizontal .visor-pista img { height: auto; max-height: calc(100vh - 140px); width: 86vw; }
+  .visor-flecha { width: 42px; height: 42px; right: 8px; }
+  .visor-flecha--atras { left: 8px; }
+  .lado-proceso .reproductor--ig { flex: none; height: min(700px, 82vh); min-height: 0; }
+  .ficha-al-lado--paginas .lado-contenido { padding-top: 0; }
   .carpeta-grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .carpeta-grilla--horizontal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .marcas-cabeza { gap: 18px; }
@@ -768,11 +794,11 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .marca-con { font-size: 12px; }
   /* En el celular, tres publicaciones por fila. */
   .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 3 * 1.25); }
+  .panel-pestana .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 2.4 * 1.25); }
   .identidad-grilla { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .carrusel--laminas .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 2.4 * 9 / 16); }
   .carpeta-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .carpeta-grilla--horizontal { grid-template-columns: 1fr; }
-  .carpeta-pie { grid-template-columns: 1fr; }
   .pestana { padding: 7px 14px; font-size: 14px; }
   .carrusel-boton { display: none; }
   .reproductor--ig { height: min(700px, 82vh); }
@@ -781,4 +807,10 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-revelar] { opacity: 1; transform: none; }
+}
+
+/* La UMA en pantallas medianas: páginas y proceso lado a lado; el texto debajo */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .ficha-al-lado--paginas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ficha-al-lado--paginas .lado-contenido { grid-column: 1 / -1; padding-top: 0; }
 }

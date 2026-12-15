@@ -128,21 +128,20 @@ window.ALEBRI = {
       // al tocar una se despliega abajo una fila con sus publicaciones, chiquitas
       // y sin mockups de teléfono. Mientras ella elige las mejores, cada marca
       // muestra las que se recortaron de sus láminas de "social media" (Drive).
-      // Cetaphil sale sin Cones Group, y Dingo, Maalu y los profesionales de la
-      // salud quedan fuera porque no están en su lista.
+      // Dingo, Maalu y los profesionales de la salud quedan fuera porque no están
+      // en su lista. 14 dic: Cetaphil sale (solo tenía esos 3 posts).
       id: 'redes-sociales', area: 'diseno', sub: ['redes'], titulo: 'Redes sociales', tipo: 'Social media · por marca', anio: '2022–2026', plantilla: 'marcas',
       portada: 'portadas/redes-sociales.webp', destacado: true,
       texto: 'Redes es lo que más he hecho: con la agencia Debar Inc., como diseñadora in-house de La Cocina Pickleball, para la Liga de Clubes de Pickleball, en Amarillo Creative Lab y por mi cuenta. Toca una marca para ver sus publicaciones.',
       marcas: [
         { nombre: 'Natuchips', con: 'Amarillo Creative Lab', ver: 'natuchips', privado: true },
-        { nombre: 'La Cocina Pickleball', con: 'In-house', imagenes: ['redes-sociales/la-cocina-01.webp', 'redes-sociales/la-cocina-02.webp', 'redes-sociales/la-cocina-03.webp', 'redes-sociales/la-cocina-04.webp', 'redes-sociales/la-cocina-05.webp', 'redes-sociales/la-cocina-06.webp'], ver: 'la-cocina' },
-        { nombre: 'LCP · Liga de Clubes de Pickleball', con: 'La Cocina Pickleball', imagenes: ['redes-sociales/lcp-01.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-05.webp', 'redes-sociales/lcp-06.webp'], ver: 'lcp' },
-        { nombre: 'Universidad Monteávila', con: 'Por mi cuenta', ver: 'uma', pendiente: 'Publicaciones por agregar' },
-        { nombre: 'Churromania', con: 'Debar Inc.', imagenes: ['redes-sociales/churromania-01.webp', 'redes-sociales/churromania-02.webp', 'redes-sociales/churromania-03.webp', 'redes-sociales/churromania-04.webp', 'redes-sociales/churromania-05.webp', 'redes-sociales/churromania-06.webp'] },
-        { nombre: 'Aropharma', con: 'Debar Inc.', imagenes: ['redes-sociales/aropharma-01.webp', 'redes-sociales/aropharma-02.webp', 'redes-sociales/aropharma-03.webp', 'redes-sociales/aropharma-04.webp', 'redes-sociales/aropharma-05.webp', 'redes-sociales/aropharma-06.webp', 'redes-sociales/aropharma-07.webp'] },
-        { nombre: 'Cetaphil', con: 'Debar Inc.', imagenes: ['redes-sociales/cetaphil-01.webp', 'redes-sociales/cetaphil-02.webp', 'redes-sociales/cetaphil-03.webp'] },
-        { nombre: 'Point 4 Padel', con: 'Debar Inc.', imagenes: ['redes-sociales/point4padel-01.webp', 'redes-sociales/point4padel-02.webp', 'redes-sociales/point4padel-03.webp', 'redes-sociales/point4padel-04.webp'] },
-        { nombre: 'Laboratorios Vincenti', con: 'Debar Inc.', imagenes: ['redes-sociales/vincenti-01.webp', 'redes-sociales/vincenti-02.webp'] },
+        { nombre: 'La Cocina Pickleball', con: 'In-house', imagenes: ['redes-sociales/la-cocina-01.webp', 'redes-sociales/la-cocina-02.webp', 'redes-sociales/la-cocina-03.webp', 'redes-sociales/la-cocina-04.webp', 'redes-sociales/la-cocina-05.webp', 'redes-sociales/la-cocina-06.webp', 'redes-sociales/la-cocina-07.webp', 'redes-sociales/la-cocina-08.webp', 'redes-sociales/la-cocina-09.webp', 'redes-sociales/la-cocina-10.webp', 'redes-sociales/la-cocina-11.webp'], ver: 'la-cocina' },
+        { nombre: 'LCP · Liga de Clubes de Pickleball', con: 'La Cocina Pickleball', imagenes: ['redes-sociales/lcp-01.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-05.webp', 'redes-sociales/lcp-06.webp', 'redes-sociales/lcp-07.webp', 'redes-sociales/lcp-08.webp', 'redes-sociales/lcp-09.webp', 'redes-sociales/lcp-10.webp', 'redes-sociales/lcp-11.webp', 'redes-sociales/lcp-12.webp', 'redes-sociales/lcp-13.webp', 'redes-sociales/lcp-14.webp'], ver: 'lcp' },
+        { nombre: 'Universidad Monteávila', con: 'Por mi cuenta', ver: 'uma', imagenes: ['uma/redes-01.webp', 'uma/redes-02.webp'] },
+        { nombre: 'Churromania', con: 'Debar Inc.', imagenes: ['redes-sociales/churromania-01.webp', 'redes-sociales/churromania-02.webp', 'redes-sociales/churromania-03.webp', 'redes-sociales/churromania-04.webp', 'redes-sociales/churromania-05.webp', 'redes-sociales/churromania-06.webp', 'redes-sociales/churromania-07.webp'] },
+        { nombre: 'Aropharma', con: 'Debar Inc.', imagenes: ['redes-sociales/aropharma-01.webp', 'redes-sociales/aropharma-02.webp', 'redes-sociales/aropharma-03.webp', 'redes-sociales/aropharma-04.webp', 'redes-sociales/aropharma-05.webp', 'redes-sociales/aropharma-06.webp', 'redes-sociales/aropharma-07.webp', 'redes-sociales/aropharma-08.webp', 'redes-sociales/aropharma-09.webp'] },
+        { nombre: 'Point 4 Padel', con: 'Debar Inc.', imagenes: ['redes-sociales/point4padel-01.webp', 'redes-sociales/point4padel-02.webp', 'redes-sociales/point4padel-03.webp', 'redes-sociales/point4padel-04.webp', 'redes-sociales/point4padel-05.webp', 'redes-sociales/point4padel-06.webp', 'redes-sociales/point4padel-07.webp', 'redes-sociales/point4padel-08.webp'] },
+        { nombre: 'Laboratorios Vincenti', con: 'Debar Inc.', imagenes: ['redes-sociales/vincenti-01.webp', 'redes-sociales/vincenti-02.webp', 'redes-sociales/vincenti-03.webp', 'redes-sociales/vincenti-04.webp', 'redes-sociales/vincenti-05.webp'] },
       ],
       herramientas: ['Photoshop', 'Illustrator', 'Lightroom'],
       enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/189150245/Social-Media-Design' }],
@@ -159,7 +158,7 @@ window.ALEBRI = {
       // Las dos láminas de "Materiales digitales / RRSS" van en su pestaña.
       pestanas: [
         { id: 'identidad-visual', titulo: 'Identidad visual', imagenes: ['lcp/01.webp', 'lcp/02.webp', 'lcp/03.webp', 'lcp/04.webp', 'lcp/05.webp', 'lcp/06.webp', 'lcp/07.webp', 'lcp/08.webp', 'lcp/09.webp', 'lcp/10.webp'] },
-        { id: 'redes-sociales', titulo: 'Redes sociales', imagenes: ['lcp/redes-01.webp', 'lcp/redes-02.webp'] },
+        { id: 'redes-sociales', titulo: 'Redes sociales', imagenes: ['lcp/redes-01.webp', 'lcp/redes-02.webp'], posts: ['redes-sociales/lcp-01.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-05.webp', 'redes-sociales/lcp-06.webp', 'redes-sociales/lcp-07.webp', 'redes-sociales/lcp-08.webp', 'redes-sociales/lcp-09.webp', 'redes-sociales/lcp-10.webp', 'redes-sociales/lcp-11.webp', 'redes-sociales/lcp-12.webp', 'redes-sociales/lcp-13.webp', 'redes-sociales/lcp-14.webp'] },
         { id: 'impresos-y-btl', titulo: 'Impresos y BTL', pendiente: 'El material para sus eventos.' },
       ],
       herramientas: ['Illustrator', 'Photoshop'],
@@ -178,7 +177,7 @@ window.ALEBRI = {
         { id: 'colecciones', titulo: 'Colecciones', forma: 'grilla', imagenes: ['outline/foto-01.webp', 'outline/foto-02.webp', 'outline/foto-03.webp', 'outline/foto-04.webp', 'outline/foto-05.webp', 'outline/foto-06.webp', 'outline/foto-07.webp', 'outline/foto-08.webp', 'outline/foto-09.webp', 'outline/foto-10.webp', 'outline/foto-11.webp'] },
         { id: 'redes-sociales', titulo: 'Redes sociales', pendiente: 'Las publicaciones de @outline.ve.' },
       ],
-      herramientas: ['Illustrator'],
+      herramientas: ['Illustrator', 'Photoshop', 'Lightroom'],
       enlaces: [{ texto: 'Instagram · @outline.ve', url: 'https://www.instagram.com/outline.ve/' }],
     },
     {
@@ -212,8 +211,8 @@ window.ALEBRI = {
       proceso: ['Personaje y paleta', 'Poses', 'Aplicaciones'],
       pestanas: [
         { id: 'mascota', titulo: 'Mascota', imagenes: ['uma/01.webp', 'uma/02.webp', 'uma/03.webp', 'uma/04.webp', 'uma/05.webp', 'uma/06.webp', 'uma/07.webp', 'uma/08.webp', 'uma/09.webp', 'uma/10.webp', 'uma/11.webp', 'uma/12.webp'] },
-        { id: 'redes-sociales', titulo: 'Redes sociales', pendiente: 'Las publicaciones que hice para la universidad.' },
-        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', pendiente: 'Los impresos que hice para la universidad.' },
+        { id: 'redes-sociales', titulo: 'Redes sociales', posts: ['uma/redes-01.webp', 'uma/redes-02.webp'] },
+        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', imagenes: ['uma/btl-01.webp', 'uma/btl-02.webp', 'uma/btl-03.webp', 'uma/btl-04.webp'], pendiente: 'Fotos de los impresos ya hechos.' },
       ],
       herramientas: ['Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'La mascota en Behance', url: 'https://www.behance.net/gallery/126435623/Mascota-UMA-Buho' }],
@@ -225,9 +224,9 @@ window.ALEBRI = {
       portada: 'portadas/la-cocina.webp',
       texto: 'Fui la diseñadora in-house de La Cocina Pickleball: el contenido para sus redes y la identidad de su torneo DUPR Nationals, con el material para el evento.',
       pestanas: [
-        { id: 'redes-sociales', titulo: 'Redes sociales', destacadas: 1, imagenes: ['la-cocina/01.webp', 'redes-sociales/la-cocina-01.webp', 'redes-sociales/la-cocina-02.webp', 'redes-sociales/la-cocina-03.webp', 'redes-sociales/la-cocina-04.webp', 'redes-sociales/la-cocina-05.webp', 'redes-sociales/la-cocina-06.webp'] },
-        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', pendiente: 'El material impreso y de punto de venta.' },
-        { id: 'dupr-nationals', titulo: 'DUPR Nationals', pendiente: 'La identidad del torneo y el material del evento.' },
+        { id: 'redes-sociales', titulo: 'Redes sociales', destacadas: 1, imagenes: ['la-cocina/01.webp'], posts: ['redes-sociales/la-cocina-01.webp', 'redes-sociales/la-cocina-02.webp', 'redes-sociales/la-cocina-03.webp', 'redes-sociales/la-cocina-04.webp', 'redes-sociales/la-cocina-05.webp', 'redes-sociales/la-cocina-06.webp', 'redes-sociales/la-cocina-07.webp', 'redes-sociales/la-cocina-08.webp', 'redes-sociales/la-cocina-09.webp', 'redes-sociales/la-cocina-10.webp', 'redes-sociales/la-cocina-11.webp'] },
+        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', imagenes: ['la-cocina/pop-01.webp', 'la-cocina/pop-02.webp'], pendiente: 'Fotos de los impresos ya hechos.' },
+        { id: 'dupr-nationals', titulo: 'DUPR Nationals', forma: 'grilla', imagenes: ['la-cocina/dupr-01.webp', 'la-cocina/dupr-02.webp', 'la-cocina/dupr-03.webp', 'la-cocina/dupr-04.webp', 'la-cocina/dupr-05.webp'] },
       ],
       herramientas: ['Photoshop', 'Illustrator'],
       enlaces: [{ texto: 'Instagram de La Cocina', url: 'https://www.instagram.com/lacocina.pickleball/' }],
@@ -362,7 +361,7 @@ window.ALEBRI = {
           { ig: 'CHBvDUcDLXa', texto: 'Haunted Mansion', nota: 'Animación 2D · 2020' },
           { ig: 'CFDjEtPDXZz', texto: 'Mi suerte', nota: 'Animación 2D · 2020' },
         ] },
-        { titulo: 'El proceso de the 1', items: [
+        { titulo: 'Making of · the 1', items: [
           { ig: 'CwwP58xsjms', texto: 'Los dibujos' },
           { ig: 'Cw3Wsp5Oa9S', texto: 'Cómo lo hicimos' },
         ] },

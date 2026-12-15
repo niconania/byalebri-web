@@ -436,7 +436,10 @@
     /* Piezas */
     // Cada grupo de imágenes se abre junto en el visor, una debajo de otra.
     const grupos = {};
-    const grupo = (rutas) => { const k = 'g' + Object.keys(grupos).length; grupos[k] = rutas; return k; };
+    // "horizontal" (14 dic, los posts de redes): en el visor van uno al lado del
+    // otro, en grande, para deslizarlos como un carrusel.
+    const horizontales = new Set();
+    const grupo = (rutas, horizontal = false) => { const k = 'g' + Object.keys(grupos).length; grupos[k] = rutas; if (horizontal) horizontales.add(k); return k; };
     const lamina = (ruta, i, perezosa = true) => {
       const [w, h] = medidas[ruta] || [1400, 788];
       return `<img src="${img('proyectos/' + ruta)}" width="${w}" height="${h}" alt="${esc(p.titulo)}, imagen ${i + 1}"${perezosa ? ' loading="lazy"' : ''} />`;
@@ -547,8 +550,12 @@
           // 13 dic: el carrusel con las láminas chiquitas, unas cinco a la vista.
           cuerpo += t.forma === 'grilla'
             ? `<div class="identidad-grilla">${t.imagenes.map((_, j) => ampliable(k, j)).join('')}</div>`
-            : `<div class="identidad-primeras">${t.imagenes.slice(0, destacadas).map((_, j) => ampliable(k, j, i !== elegida)).join('')}</div>${carrusel(k, destacadas, 'carrusel--laminas')}`;
+            : `<div class="identidad-primeras${t.posts ? " identidad-primeras--vista" : ""}"${t.posts ? ` style="--n:${Math.min(destacadas, t.imagenes.length)}"` : ""}>${t.imagenes.slice(0, destacadas).map((_, j) => ampliable(k, j, i !== elegida)).join('')}</div>${carrusel(k, destacadas, 'carrusel--laminas')}`;
         }
+        // "posts" (14 dic, Redes sociales de LCP y La Cocina): debajo de su lámina
+        // general, más chica, un carrusel con sus publicaciones, que en el visor
+        // se pasan en horizontal.
+        if (t.posts) cuerpo += `<h3 class="titulo-chico">${esc(t.tituloPosts || 'Publicaciones')}</h3>${carrusel(grupo(t.posts, true), 0, 'carrusel--posts')}`;
         if (t.ig) cuerpo += posts(t.ig);
         if (t.igAbierto) cuerpo += embedIg(t.igAbierto, t.titulo);
         // "videos": clips del proceso (las pruebas de animación de Raíces y El
@@ -603,7 +610,8 @@
     function lado() {
       let video = reproductor();
       // 13 dic (Ilustración con la UMA): sus páginas en grande, de a una, para pasarlas.
-      if (!video && p.paginas) video = carrusel(grupo(p.paginas), 0, 'carrusel--paginas');
+      // 14 dic: con su etiqueta arriba, a la misma altura que la del proceso.
+      if (!video && p.paginas) video = `<h2 class="carpeta-titulo">${esc(p.tituloPaginas || 'La ilustración')}</h2>` + carrusel(grupo(p.paginas), 0, 'carrusel--paginas');
       if (!video) {
         video = p.portada
           ? `<div class="lado-portada${p.vertical ? ' lado-portada--vertical' : ''}"><img src="${img(p.portada)}" alt="${esc(p.titulo)}" />${p.pendienteVideo ? `<span class="pendiente">${esc(p.pendienteVideo)}</span>` : ''}</div>`
@@ -624,7 +632,9 @@
         + `<section class="ficha-cabeza ficha-cabeza--lado">${etiquetas}<div class="titulo-fila"><h1>${esc(p.titulo)}</h1>${procesoLista()}</div>${meta}</section>`
         + `<div class="ficha-al-lado${variante}">`
         +   `<div class="lado-video">${video}</div>`
-        +   `<div class="lado-contenido">${alLado}${laminas}${publicaciones}<p class="ficha-texto">${esc(p.texto)}</p><div class="identidad-datos">${datos()}</div></div>`
+        // Con páginas (la UMA), el proceso va en su propia columna, entre las páginas y el texto.
+        +   (p.paginas && alLado ? `<div class="lado-proceso">${alLado}</div>` : '')
+        +   `<div class="lado-contenido">${p.paginas ? '' : alLado}${laminas}${publicaciones}<p class="ficha-texto">${esc(p.texto)}</p><div class="identidad-datos">${datos()}</div></div>`
         + '</div>' + fotos + '</div>';
     }
 
@@ -652,15 +662,20 @@
       const bloques = (p.bloques || []).map((b) => '<section class="carpeta-bloque">'
         + (b.titulo ? `<h2 class="carpeta-titulo">${esc(b.titulo)}</h2>` : '')
         + `<div class="carpeta-grilla${b.forma === 'horizontal' ? ' carpeta-grilla--horizontal' : ''}" style="--cols:${columnas(b)}">${b.items.map(pieza).join('')}</div></section>`).join('');
-      const cabezaCarpeta = `<section class="ficha-cabeza ficha-cabeza--carpeta">${etiquetas}`
-        + `<div class="carpeta-cabeza"><div><h1>${esc(p.titulo)}</h1>${meta}</div><p class="ficha-texto">${esc(p.texto)}</p></div></section>`;
       if (p.video) {
-        return '<div class="caja">' + cabezaCarpeta + '<div class="carpeta-con-video">'
+        const cabezaVideo = `<section class="ficha-cabeza ficha-cabeza--carpeta">${etiquetas}`
+          + `<div class="carpeta-cabeza"><div><h1>${esc(p.titulo)}</h1>${meta}</div><p class="ficha-texto">${esc(p.texto)}</p></div></section>`;
+        return '<div class="caja">' + cabezaVideo + '<div class="carpeta-con-video">'
           + `<div class="carpeta-video">${reproductor()}<div class="identidad-datos">${datos(false)}</div></div>`
           + `<div class="carpeta-bloques">${bloques}</div></div></div>`;
       }
-      return '<div class="caja">' + cabezaCarpeta + `<div class="carpeta-bloques">${bloques}</div>`
-        + `<div class="identidad-datos carpeta-pie">${datos(false, 'Ver más contenido')}</div></div>`;
+      // 14 dic: sin el subtítulo (tipo y año); su texto va debajo del título y
+      // "Ver más contenido" a la derecha, arriba, en vez de suelto al final.
+      return '<div class="caja">'
+        + `<section class="ficha-cabeza ficha-cabeza--carpeta">${etiquetas}`
+        + `<div class="carpeta-cabeza carpeta-cabeza--enlaces"><div><h1>${esc(p.titulo)}</h1><p class="ficha-texto">${esc(p.texto)}</p></div>`
+        + `<div class="identidad-datos carpeta-enlaces">${datos(false, 'Ver más contenido')}</div></div></section>`
+        + `<div class="carpeta-bloques">${bloques}</div></div>`;
     }
 
     // Marcas (redes sociales). 11 dic: arriba, el título en dos líneas, el texto
@@ -674,7 +689,7 @@
         const ver = m.ver ? D.proyectos.find((x) => x.id === m.ver) : null;
         let cuerpo;
         if (m.privado) cuerpo = `<p class="marca-nota">${icono('candado')} Por contrato no se muestra en público.</p>`;
-        else if (m.imagenes) cuerpo = carrusel(grupo(m.imagenes), 0, 'carrusel--posts');
+        else if (m.imagenes) cuerpo = carrusel(grupo(m.imagenes, true), 0, 'carrusel--posts');
         else cuerpo = pendiente('Por agregar', m.pendiente || 'Publicaciones por agregar');
         const enlace = ver ? `<a class="marca-ver" href="proyecto.html?p=${ver.id}${m.privado ? '' : '#redes-sociales'}">${m.privado ? 'Pedir acceso' : 'Ver todo lo que hice para ' + esc(ver.tituloCorto || ver.titulo)} ${icono('flecha')}</a>` : '';
         return `<div class="marca-panel" id="marca-panel-${i}" role="region" aria-labelledby="marca-${i}"${i === inicial ? '' : ' hidden'}>${cuerpo}${enlace}</div>`;
@@ -740,12 +755,27 @@
       return d;
     };
     function abrirVisor(k, i) {
+      const horizontal = horizontales.has(k) && grupos[k].length > 1;
       const d = dialogo('visor', 'visor', 'Imágenes de ' + p.titulo);
+      d.classList.toggle('visor--horizontal', horizontal);
       d.innerHTML = `<button class="cerrar visor-cerrar" type="button" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button>`
-        + `<div class="visor-pista">${grupos[k].map((ruta, j) => `<div id="visor-${j}">${lamina(ruta, j, Math.abs(j - i) > 1)}</div>`).join('')}</div>`;
+        + `<div class="visor-pista">${grupos[k].map((ruta, j) => `<div id="visor-${j}">${lamina(ruta, j, !horizontal && Math.abs(j - i) > 1)}</div>`).join('')}</div>`
+        + (horizontal ? `<button class="visor-flecha visor-flecha--atras" type="button" data-visor-mover="-1" aria-label="Anterior">${icono('atras')}</button>`
+          + `<button class="visor-flecha" type="button" data-visor-mover="1" aria-label="Siguiente">${icono('flecha')}</button>` : '');
       d.showModal();
-      $('#visor-' + i, d).scrollIntoView({ block: 'start' });
+      $('#visor-' + i, d).scrollIntoView(horizontal ? { block: 'nearest', inline: 'center' } : { block: 'start' });
     }
+    // En el visor horizontal, las flechas (y las del teclado) pasan de a una imagen.
+    const moverVisor = (paso) => {
+      const pista = $('.visor--horizontal[open] .visor-pista');
+      if (!pista) return;
+      const hijos = [...pista.children];
+      const medio = (h) => h.offsetLeft + h.offsetWidth / 2;
+      const centro = pista.scrollLeft + pista.clientWidth / 2;
+      const ahora = hijos.reduce((m, h, j) => (Math.abs(medio(h) - centro) < Math.abs(medio(hijos[m]) - centro) ? j : m), 0);
+      const destino = hijos[Math.min(hijos.length - 1, Math.max(0, ahora + paso))];
+      pista.scrollTo({ left: medio(destino) - pista.clientWidth / 2, behavior: reducido ? 'auto' : 'smooth' });
+    };
     function abrirPost(idPost, titulo) {
       const d = dialogo('visor-ig', 'modal modal--ig', titulo);
       d.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button>`
@@ -779,6 +809,8 @@
       if (yt) abrirVideo({ tipo: 'youtube', id: yt.dataset.yt }, yt.dataset.titulo);
       const be = e.target.closest('[data-behance]');
       if (be) abrirVideo({ tipo: 'behance', id: be.dataset.behance }, be.dataset.titulo);
+      const vm = e.target.closest('[data-visor-mover]');
+      if (vm) moverVisor(Number(vm.dataset.visorMover));
       const m = e.target.closest('[data-mover]');
       if (m) {
         const pista = $('.carrusel-pista', m.parentElement);
@@ -792,6 +824,11 @@
     });
     // Con el teclado, las flechas pasan de una pestaña a otra.
     document.addEventListener('keydown', (e) => {
+      if ($('.visor--horizontal[open]') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        moverVisor(e.key === 'ArrowLeft' ? -1 : 1);
+        return;
+      }
       const actual = e.target.closest?.('[data-pestana]');
       if (!actual || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
       const todas = $$('.pestana');
