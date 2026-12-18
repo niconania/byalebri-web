@@ -136,12 +136,12 @@ window.ALEBRI = {
       marcas: [
         { nombre: 'Natuchips', con: 'Amarillo Creative Lab', ver: 'natuchips', privado: true },
         { nombre: 'La Cocina Pickleball', con: 'In-house', imagenes: ['redes-sociales/la-cocina-01.webp', 'redes-sociales/la-cocina-02.webp', 'redes-sociales/la-cocina-03.webp', 'redes-sociales/la-cocina-04.webp', 'redes-sociales/la-cocina-05.webp', 'redes-sociales/la-cocina-06.webp', 'redes-sociales/la-cocina-07.webp', 'redes-sociales/la-cocina-08.webp', 'redes-sociales/la-cocina-09.webp', 'redes-sociales/la-cocina-10.webp', 'redes-sociales/la-cocina-11.webp'], ver: 'la-cocina' },
-        { nombre: 'LCP · Liga de Clubes de Pickleball', con: 'La Cocina Pickleball', imagenes: ['redes-sociales/lcp-01.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-05.webp', 'redes-sociales/lcp-06.webp', 'redes-sociales/lcp-07.webp', 'redes-sociales/lcp-08.webp', 'redes-sociales/lcp-09.webp', 'redes-sociales/lcp-10.webp', 'redes-sociales/lcp-11.webp', 'redes-sociales/lcp-12.webp', 'redes-sociales/lcp-13.webp', 'redes-sociales/lcp-14.webp'], ver: 'lcp' },
+        { nombre: 'LCP · Liga de Clubes de Pickleball', con: 'La Cocina Pickleball', imagenes: ['redes-sociales/lcp-12.webp', 'redes-sociales/lcp-13.webp', 'redes-sociales/lcp-14.webp', 'redes-sociales/lcp-08.webp', 'redes-sociales/lcp-06.webp', 'redes-sociales/lcp-09.webp', 'redes-sociales/lcp-10.webp', 'redes-sociales/lcp-11.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-01.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-07.webp', 'redes-sociales/lcp-05.webp'], ver: 'lcp' },
         { nombre: 'Universidad Monteávila', con: 'Por mi cuenta', ver: 'uma', imagenes: ['uma/redes-01.webp', 'uma/redes-02.webp'] },
         { nombre: 'Churromania', con: 'Debar Inc.', imagenes: ['redes-sociales/churromania-01.webp', 'redes-sociales/churromania-02.webp', 'redes-sociales/churromania-03.webp', 'redes-sociales/churromania-04.webp', 'redes-sociales/churromania-05.webp', 'redes-sociales/churromania-06.webp', 'redes-sociales/churromania-07.webp'] },
         { nombre: 'Aropharma', con: 'Debar Inc.', imagenes: ['redes-sociales/aropharma-01.webp', 'redes-sociales/aropharma-02.webp', 'redes-sociales/aropharma-03.webp', 'redes-sociales/aropharma-04.webp', 'redes-sociales/aropharma-05.webp', 'redes-sociales/aropharma-06.webp', 'redes-sociales/aropharma-07.webp', 'redes-sociales/aropharma-08.webp', 'redes-sociales/aropharma-09.webp'] },
-        { nombre: 'Point 4 Padel', con: 'Debar Inc.', imagenes: ['redes-sociales/point4padel-01.webp', 'redes-sociales/point4padel-02.webp', 'redes-sociales/point4padel-03.webp', 'redes-sociales/point4padel-04.webp', 'redes-sociales/point4padel-05.webp', 'redes-sociales/point4padel-06.webp', 'redes-sociales/point4padel-07.webp', 'redes-sociales/point4padel-08.webp'] },
-        { nombre: 'Laboratorios Vincenti', con: 'Debar Inc.', imagenes: ['redes-sociales/vincenti-01.webp', 'redes-sociales/vincenti-02.webp', 'redes-sociales/vincenti-03.webp', 'redes-sociales/vincenti-04.webp', 'redes-sociales/vincenti-05.webp'] },
+        { nombre: 'Point 4 Padel', con: 'Debar Inc.', imagenes: ['redes-sociales/point4padel-reel.mp4', 'redes-sociales/point4padel-01.webp', 'redes-sociales/point4padel-02.webp', 'redes-sociales/point4padel-03.webp', 'redes-sociales/point4padel-04.webp', 'redes-sociales/point4padel-05.webp', 'redes-sociales/point4padel-06.webp', 'redes-sociales/point4padel-07.webp', 'redes-sociales/point4padel-08.webp'] },
+        { nombre: 'Laboratorios Vincenti', con: 'Debar Inc.', imagenes: ['redes-sociales/vincenti-04.webp', 'redes-sociales/vincenti-musica-1.mp4', 'redes-sociales/vincenti-musica-2.mp4', 'redes-sociales/vincenti-musica-3.mp4', 'redes-sociales/vincenti-05.webp', 'redes-sociales/vincenti-01.webp', 'redes-sociales/vincenti-02.webp', 'redes-sociales/vincenti-03.webp'] },
       ],
       herramientas: ['Photoshop', 'Illustrator', 'Lightroom'],
       enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/189150245/Social-Media-Design' }],
@@ -158,7 +158,7 @@ window.ALEBRI = {
       // Las dos láminas de "Materiales digitales / RRSS" van en su pestaña.
       pestanas: [
         { id: 'identidad-visual', titulo: 'Identidad visual', imagenes: ['lcp/01.webp', 'lcp/02.webp', 'lcp/03.webp', 'lcp/04.webp', 'lcp/05.webp', 'lcp/06.webp', 'lcp/07.webp', 'lcp/08.webp', 'lcp/09.webp', 'lcp/10.webp'] },
-        { id: 'redes-sociales', titulo: 'Redes sociales', imagenes: ['lcp/redes-01.webp', 'lcp/redes-02.webp'], posts: ['redes-sociales/lcp-01.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-05.webp', 'redes-sociales/lcp-06.webp', 'redes-sociales/lcp-07.webp', 'redes-sociales/lcp-08.webp', 'redes-sociales/lcp-09.webp', 'redes-sociales/lcp-10.webp', 'redes-sociales/lcp-11.webp', 'redes-sociales/lcp-12.webp', 'redes-sociales/lcp-13.webp', 'redes-sociales/lcp-14.webp'] },
+        { id: 'redes-sociales', titulo: 'Redes sociales', imagenes: ['lcp/redes-01.webp', 'lcp/redes-02.webp'], posts: ['redes-sociales/lcp-12.webp', 'redes-sociales/lcp-13.webp', 'redes-sociales/lcp-14.webp', 'redes-sociales/lcp-08.webp', 'redes-sociales/lcp-06.webp', 'redes-sociales/lcp-09.webp', 'redes-sociales/lcp-10.webp', 'redes-sociales/lcp-11.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-01.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-07.webp', 'redes-sociales/lcp-05.webp'] },
         { id: 'impresos-y-btl', titulo: 'Impresos y BTL', pendiente: 'El material para sus eventos.' },
       ],
       herramientas: ['Illustrator', 'Photoshop'],
@@ -339,10 +339,12 @@ window.ALEBRI = {
     },
 
     {
-      id: 'demo-reel', area: 'animacion', sub: ['2d', '3d'], titulo: 'Demo reel', tipo: 'Animación 2D y 3D', anio: '2023',
+      // 17 dic: como LCP y Outline, el texto y las herramientas a la izquierda y el video a la derecha.
+      id: 'demo-reel', area: 'animacion', sub: ['2d', '3d'], titulo: 'Demo reel', tipo: 'Animación 2D y 3D', anio: '2023', plantilla: 'identidad',
       portada: 'portadas/demo-reel.webp', destacado: true,
       texto: 'Una selección de mi animación en 2D y 3D.',
       video: { tipo: 'behance', id: '8UMvPCorUIE' },
+      pestanas: [{ id: 'reel', titulo: 'Demo reel', reproductor: true }],
       herramientas: ['Autodesk Maya', 'After Effects', 'Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/177248039/Demo-Reel-Animacion' }],
     },
@@ -445,8 +447,9 @@ window.ALEBRI = {
   ],
 
   // Reconocimientos: de su CV (24 nov). 4 dic: el premio grande y abajo, en gris,
-  // dónde. Faltan sus fotos de los reconocimientos.
+  // dónde. Faltan sus fotos de los reconocimientos. 17 dic: Diseñadora del año.
   premios: [
+    { titulo: 'Diseñadora del año', lugar: 'WOS Awards 2026 · Amarillo Creative Lab', area: 'diseno' },
     { titulo: 'Shortlist Digital', lugar: 'Young Lions Cannes Venezuela · 2026', area: 'animacion' },
     { titulo: 'Mención Especial', lugar: 'Cortoscopio 2023 · Raíces · Unión Europea en Venezuela', area: 'cine' },
     { titulo: 'Selección oficial', lugar: 'Cortoscopio 2023 · Unión Europea en Venezuela y Oportunidad AC', area: 'cine' },

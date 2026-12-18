@@ -440,11 +440,30 @@
     // otro, en grande, para deslizarlos como un carrusel.
     const horizontales = new Set();
     const grupo = (rutas, horizontal = false) => { const k = 'g' + Object.keys(grupos).length; grupos[k] = rutas; if (horizontal) horizontales.add(k); return k; };
-    const lamina = (ruta, i, perezosa = true) => {
+    // 17 dic: un post puede ser un video (.mp4, en video/; su póster es el .webp
+    // del mismo nombre en img/proyectos/). Corre solo y sin sonido mientras se ve,
+    // salvo con movimiento reducido; en el visor lleva controles para el sonido.
+    const esVideo = (ruta) => ruta.endsWith('.mp4');
+    const lamina = (ruta, i, perezosa = true, enVisor = false) => {
+      if (esVideo(ruta)) {
+        const poster = ruta.replace(/\.mp4$/, '.webp');
+        const [w, h] = medidas[poster] || [1080, 1350];
+        return `<video src="video/${ruta}" poster="${img('proyectos/' + poster)}" width="${w}" height="${h}" muted loop playsinline preload="none" data-auto`
+          + `${enVisor ? ' controls' : ''} aria-label="${esc(p.titulo)}, video ${i + 1}"></video>`;
+      }
       const [w, h] = medidas[ruta] || [1400, 788];
       return `<img src="${img('proyectos/' + ruta)}" width="${w}" height="${h}" alt="${esc(p.titulo)}, imagen ${i + 1}"${perezosa ? ' loading="lazy"' : ''} />`;
     };
-    const ampliable = (k, i, perezosa = true) => `<button class="ampliar" type="button" data-visor="${k}" data-i="${i}" aria-label="Ver la imagen ${i + 1} en grande">${lamina(grupos[k][i], i, perezosa)}</button>`;
+    const ampliable = (k, i, perezosa = true) => `<button class="ampliar${esVideo(grupos[k][i]) ? ' ampliar--video' : ''}" type="button" data-visor="${k}" data-i="${i}" aria-label="Ver ${esVideo(grupos[k][i]) ? 'el video' : 'la imagen'} ${i + 1} en grande">`
+      + `${lamina(grupos[k][i], i, perezosa)}${esVideo(grupos[k][i]) ? `<i class="ampliar-play" aria-hidden="true">${icono('play')}</i>` : ''}</button>`;
+    // Los videos de los posts corren solo mientras están a la vista (un botón
+    // cerrado o un carrusel corrido no gastan datos).
+    const enPantalla = !reducido && 'IntersectionObserver' in window
+      ? new IntersectionObserver((vistos) => vistos.forEach(({ target: v, isIntersecting }) => {
+        if (isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+      }), { threshold: 0.5 })
+      : null;
+    const vigilarVideos = (raiz) => { if (enPantalla) $$('video[data-auto]', raiz).forEach((v) => enPantalla.observe(v)); };
     // Carrusel: una fila que se desliza, con flechas; cada imagen abre el visor.
     // "carrusel--posts" (11 dic, redes): publicaciones chiquitas, seis por fila.
     const carrusel = (k, desde = 0, clase = '') => {
@@ -670,11 +689,12 @@
           + `<div class="carpeta-bloques">${bloques}</div></div></div>`;
       }
       // 14 dic: sin el subtítulo (tipo y año); su texto va debajo del título y
-      // "Ver más contenido" a la derecha, arriba, en vez de suelto al final.
+      // "Ver más contenido" arriba, en vez de suelto al final. 17 dic: justo al
+      // lado del título, no en la otra punta.
       return '<div class="caja">'
         + `<section class="ficha-cabeza ficha-cabeza--carpeta">${etiquetas}`
-        + `<div class="carpeta-cabeza carpeta-cabeza--enlaces"><div><h1>${esc(p.titulo)}</h1><p class="ficha-texto">${esc(p.texto)}</p></div>`
-        + `<div class="identidad-datos carpeta-enlaces">${datos(false, 'Ver más contenido')}</div></div></section>`
+        + `<div class="carpeta-cabeza--enlaces"><h1>${esc(p.titulo)}</h1>`
+        + `<div class="identidad-datos carpeta-enlaces">${datos(false, 'Ver más contenido')}</div><p class="ficha-texto">${esc(p.texto)}</p></div></section>`
         + `<div class="carpeta-bloques">${bloques}</div></div>`;
     }
 
@@ -716,7 +736,7 @@
 
     // Proyecto privado (Natuchips): pide la clave antes de mostrarse.
     const llave = 'alebri-abierto-' + p.id;
-    const abrir = () => { $('#ficha').innerHTML = contenido + sigue; };
+    const abrir = () => { $('#ficha').innerHTML = contenido + sigue; vigilarVideos($('#ficha')); };
     if (p.privado && sessionStorage.getItem(llave) !== p.privado) {
       $('#ficha').innerHTML = `<div class="caja">${cabeza}`
         + `<form class="clave" id="form-clave"><span class="candado">${icono('candado')}</span>`
@@ -750,7 +770,10 @@
       if (!d) {
         document.body.insertAdjacentHTML('beforeend', `<dialog class="${clase}" id="${idd}" aria-label="${etiqueta}"></dialog>`);
         d = $('#' + idd);
-        d.addEventListener('close', () => { d.innerHTML = ''; }); // corta el video al cerrar
+        d.addEventListener('close', () => { // corta el video al cerrar
+          if (enPantalla) $$('video[data-auto]', d).forEach((v) => enPantalla.unobserve(v));
+          d.innerHTML = '';
+        });
       }
       return d;
     };
@@ -759,11 +782,12 @@
       const d = dialogo('visor', 'visor', 'Imágenes de ' + p.titulo);
       d.classList.toggle('visor--horizontal', horizontal);
       d.innerHTML = `<button class="cerrar visor-cerrar" type="button" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button>`
-        + `<div class="visor-pista">${grupos[k].map((ruta, j) => `<div id="visor-${j}">${lamina(ruta, j, !horizontal && Math.abs(j - i) > 1)}</div>`).join('')}</div>`
+        + `<div class="visor-pista">${grupos[k].map((ruta, j) => `<div id="visor-${j}">${lamina(ruta, j, !horizontal && Math.abs(j - i) > 1, true)}</div>`).join('')}</div>`
         + (horizontal ? `<button class="visor-flecha visor-flecha--atras" type="button" data-visor-mover="-1" aria-label="Anterior">${icono('atras')}</button>`
           + `<button class="visor-flecha" type="button" data-visor-mover="1" aria-label="Siguiente">${icono('flecha')}</button>` : '');
       d.showModal();
       $('#visor-' + i, d).scrollIntoView(horizontal ? { block: 'nearest', inline: 'center' } : { block: 'start' });
+      vigilarVideos(d);
     }
     // En el visor horizontal, las flechas (y las del teclado) pasan de a una imagen.
     const moverVisor = (paso) => {

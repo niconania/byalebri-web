@@ -323,7 +323,6 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .roles--varios li { position: relative; padding-left: 20px; }
 .roles--varios li::before { content: ''; position: absolute; left: 3px; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--tinta); }
 .roles--varios li + li::after { content: ''; position: absolute; left: 6px; bottom: calc(100% - .55em); height: calc(100% - 2px); border-left: 2px solid var(--linea); }
-.roles--varios li:last-child { font-weight: 700; }
 /* Proyectos personales: la misma ventanita que Programas, sobre claro. */
 .desplegable.desplegable--claro summary { border-color: var(--linea); }
 .desplegable.desplegable--claro summary:hover { border-color: var(--tinta); }
@@ -523,8 +522,11 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .carrusel { position: relative; margin-top: 14px; }
 .carrusel-pista { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 8px; }
 .carrusel-pista .ampliar { flex: none; width: auto; scroll-snap-align: start; border-radius: 12px; overflow: hidden; background: #e5e2df; }
-.carrusel-pista .ampliar img { width: auto; height: clamp(170px, 19vw, 300px); transition: transform .4s; }
-.carrusel-pista .ampliar:hover img { transform: scale(1.03); }
+.carrusel-pista .ampliar :is(img, video) { display: block; width: auto; height: clamp(170px, 19vw, 300px); transition: transform .4s; }
+.carrusel-pista .ampliar:hover :is(img, video) { transform: scale(1.03); }
+.ampliar--video { position: relative; }
+.ampliar-play { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(17, 17, 17, .65); color: #fff; pointer-events: none; }
+.ampliar-play .icono { width: 13px; height: 13px; }
 .carrusel--uno .carrusel-pista .ampliar { width: 100%; }
 .carrusel--uno .carrusel-pista .ampliar img { width: 100%; height: auto; }
 .carrusel-boton {
@@ -608,22 +610,22 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .carrusel--posts { container-type: inline-size; }
 .carrusel--posts .carrusel-pista { gap: 10px; }
 .carrusel--posts .carrusel-pista .ampliar { border-radius: 8px; }
-.carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 50px) / 6 * 1.2); }
+.carrusel--posts .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 50px) / 6 * 1.2); }
 /* 14 dic: en el botón Redes sociales de una ficha, la lámina general más chica y los posts de a 4 */
 .identidad-primeras--vista { grid-template-columns: repeat(var(--n, 1), minmax(0, 520px)); gap: 10px; background: none; }
-.panel-pestana .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 30px) / 4 * 1.25); }
+.panel-pestana .carrusel--posts .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 30px) / 4 * 1.25); }
 
 /* Visor a pantalla completa: las láminas una debajo de otra, como un PDF en Drive */
 .visor { width: 100vw; max-width: none; height: 100vh; max-height: none; margin: 0; border-radius: 0; background: rgba(17, 17, 17, .94); box-shadow: none; }
 .visor::backdrop { background: rgba(17, 17, 17, .6); }
 .visor-pista { height: 100%; overflow-y: auto; padding: 56px max(16px, calc((100vw - 1200px) / 2)); overscroll-behavior: contain; }
 .visor-pista > div { scroll-margin-top: 56px; }
-.visor-pista img { width: auto; height: auto; max-width: 100%; max-height: 88vh; margin: 0 auto; }
+.visor-pista :is(img, video) { width: auto; height: auto; max-width: 100%; max-height: 88vh; margin: 0 auto; }
 .visor-cerrar { position: fixed; top: 12px; right: 16px; z-index: 1; }
 /* 14 dic: los posts de redes se ven uno al lado del otro, en grande, y se deslizan */
 .visor--horizontal .visor-pista { display: flex; align-items: center; gap: 28px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 56px 10vw; }
 .visor--horizontal .visor-pista > div { flex: none; scroll-snap-align: center; }
-.visor--horizontal .visor-pista img { width: auto; height: calc(100vh - 120px); max-width: 80vw; object-fit: contain; margin: 0; border-radius: 6px; }
+.visor--horizontal .visor-pista :is(img, video) { display: block; width: auto; height: calc(100vh - 120px); max-width: 80vw; object-fit: contain; margin: 0; border-radius: 6px; }
 .visor-flecha { position: fixed; top: 50%; right: 16px; z-index: 1; display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #fff; color: var(--tinta); cursor: pointer; transform: translateY(-50%); box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
 .visor-flecha--atras { right: auto; left: 16px; }
 .visor-flecha .icono { width: 22px; height: 22px; }
@@ -682,10 +684,11 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 .carpeta-cabeza h1 { font-size: clamp(42px, 5vw, 76px); }
 .carpeta-cabeza .ficha-meta { margin-top: 10px; }
 .carpeta-cabeza .ficha-texto { font-size: 18px; }
-/* 14 dic: sin subtítulo; el texto debajo del título y "Ver más contenido" a la derecha, arriba */
-.carpeta-cabeza--enlaces { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
-.carpeta-cabeza--enlaces .ficha-texto { max-width: 780px; margin-top: 14px; }
-.carpeta-enlaces { grid-auto-flow: column; gap: 22px 56px; margin-top: 12px; }
+/* 14 dic: sin subtítulo; el texto debajo del título. 17 dic: "Ver más contenido" justo al lado del título */
+.carpeta-cabeza--enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 64px; }
+.carpeta-cabeza--enlaces h1 { font-size: clamp(42px, 5vw, 76px); }
+.carpeta-cabeza--enlaces .ficha-texto { flex-basis: 100%; max-width: 780px; font-size: 18px; }
+.carpeta-enlaces { grid-auto-flow: column; gap: 22px 56px; }
 .carpeta-bloques { display: grid; gap: 30px; min-width: 0; }
 .ficha-cabeza--carpeta + .carpeta-bloques { padding-bottom: 60px; }
 .carpeta-titulo { justify-self: start; display: inline-block; margin: 0 0 12px; padding: 6px 15px; border-radius: 999px; background: var(--acento); color: var(--sobre-acento); font-size: 14px; font-weight: 700; }
@@ -738,9 +741,10 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .seccion { padding: 70px 0; }
   .presentacion-fila, .premios-grilla, .sobre-grilla, .contacto-grilla, .ficha-grilla, .ficha-identidad, .ficha-al-lado, .marcas-cabeza, .carpeta-cabeza, .carpeta-con-video { grid-template-columns: 1fr; gap: 34px; }
   .carpeta-cabeza { gap: 18px; }
-  .carpeta-enlaces { grid-auto-flow: row; margin-top: 0; }
+  .carpeta-enlaces { grid-auto-flow: row; order: 1; }
+  .carpeta-cabeza--enlaces { gap: 18px; }
   .visor--horizontal .visor-pista { gap: 14px; padding: 56px 7vw; }
-  .visor--horizontal .visor-pista img { height: auto; max-height: calc(100vh - 140px); width: 86vw; }
+  .visor--horizontal .visor-pista :is(img, video) { height: auto; max-height: calc(100vh - 140px); width: 86vw; }
   .visor-flecha { width: 42px; height: 42px; right: 8px; }
   .visor-flecha--atras { left: 8px; }
   .lado-proceso .reproductor--ig { flex: none; height: min(700px, 82vh); min-height: 0; }
@@ -793,8 +797,8 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .marca-nombre { font-size: 15px; }
   .marca-con { font-size: 12px; }
   /* En el celular, tres publicaciones por fila. */
-  .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 3 * 1.25); }
-  .panel-pestana .carrusel--posts .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 2.4 * 1.25); }
+  .carrusel--posts .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 20px) / 3 * 1.25); }
+  .panel-pestana .carrusel--posts .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 20px) / 2.4 * 1.25); }
   .identidad-grilla { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .carrusel--laminas .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 2.4 * 9 / 16); }
   .carpeta-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
