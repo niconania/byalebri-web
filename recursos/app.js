@@ -23,6 +23,7 @@
     candado: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
     repetir: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
     abajo: '<path d="m6 9 6 6 6-6"/>',
+    pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   };
   const icono = (nombre) => `<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[nombre]}</svg>`;
 
@@ -113,19 +114,31 @@
     let sub = null;
 
     // Un número puede llevar otro al lado, en su mismo color (4 cortos · 2 documentales).
-    const cifra = (n) => `<div><strong data-contar="${n.valor}" data-prefijo="${n.prefijo || ''}">0</strong><span>${esc(n.texto)}</span></div>`;
+    // 22 dic: las marcas se cuentan solas (las de D.marcas) y sus logos van a la
+    // izquierda de los números. Cada logo es una silueta que se pinta con CSS (mask).
+    const cifra = (n) => `<div><strong data-contar="${n.marcas ? D.marcas.length : n.valor}" data-prefijo="${n.prefijo || ''}">0</strong><span>${esc(n.texto)}</span></div>`;
     $('#numeros').innerHTML = D.numeros.map((n, i) => `<div class="numero${n.junto ? ' numero--doble' : ''}" data-revelar style="--i:${i}">${cifra(n)}${n.junto ? cifra(n.junto) : ''}</div>`).join('');
+    // Abierta como archivo (file://), el navegador no deja usar las imágenes como
+    // máscara: ahí van como <img> normales (ya son siluetas oscuras), sin el color al pasar el mouse.
+    const comoArchivo = location.protocol === 'file:';
+    $('#marcas-logos').innerHTML = D.marcas.map((m, i) => {
+      if (m.logo === false) return `<li class="marca-logo marca-logo--texto" data-revelar style="--i:${i}">${esc(m.nombre)}</li>`;
+      if (comoArchivo) return `<li class="marca-logo marca-logo--img" data-revelar style="--i:${i}"><img src="${img('marcas/' + m.id + '.png')}" alt="${esc(m.nombre)}" /></li>`;
+      return `<li class="marca-logo" data-revelar style="--i:${i};--logo:url('${new URL(img('marcas/' + m.id + '.png'), location.href).href}')${m.escala ? ';--escala:' + m.escala : ''}"><span role="img" aria-label="${esc(m.nombre)}"></span></li>`;
+    }).join('');
+    // 22 dic: "Ilustración con la UMA" no sale en la grilla (ya está en Arte e ilustración).
+    const visibles = D.proyectos.filter((p) => !p.oculto);
 
     // Sobre mí: programas e idiomas se despliegan con su flechita (4 dic).
     $('#lista-habilidades').innerHTML = D.habilidades.map((h) => `<li>${esc(h)}</li>`).join('');
     $('#cuenta-habilidades').textContent = D.habilidades.length;
     $('#lista-idiomas').innerHTML = D.idiomas.map((x) => `<li>${esc(x.nombre)} <span>${esc(x.nivel)}</span></li>`).join('');
     $('#cuenta-idiomas').textContent = D.idiomas.length;
-    ['#desplegar-programas', '#desplegar-idiomas', '#desplegar-personales'].forEach((s) => $(s).insertAdjacentHTML('beforeend', icono('abajo')));
+    ['#desplegar-programas', '#desplegar-idiomas'].forEach((s) => $(s).insertAdjacentHTML('beforeend', icono('abajo')));
     $('#sello-idiomas').innerHTML = 'hablo español <span>·</span> I speak English';
 
     $('#lista-areas').innerHTML = Object.entries(D.areas).map(([id, a], i) => {
-      const suyos = D.proyectos.filter((p) => esDe(p, id));
+      const suyos = visibles.filter((p) => esDe(p, id));
       // Primero las fotos de los proyectos que son de esa área, luego los compartidos.
       const fotos = [...suyos.filter((p) => p.area === id), ...suyos.filter((p) => p.area !== id)].filter((p) => p.portada && !p.privado).slice(0, 3);
       return `<button class="area c-${id}" type="button" data-ir-area="${id}" data-revelar style="--i:${i}">`
@@ -141,7 +154,7 @@
       const sf = $('#subfiltros');
       sf.hidden = filtro === 'todo';
       if (filtro === 'todo') return;
-      const delArea = D.proyectos.filter((p) => esDe(p, filtro));
+      const delArea = visibles.filter((p) => esDe(p, filtro));
       sf.setAttribute('aria-label', 'Filtrar ' + D.areas[filtro].nombre.toLowerCase());
       sf.innerHTML = [['', 'Todo ' + D.areas[filtro].nombre.toLowerCase()], ...Object.entries(D.subareas[filtro])].map(([id, nombre]) => {
         const n = id ? delArea.filter((p) => subsDe(p).includes(id)).length : delArea.length;
@@ -168,7 +181,7 @@
     const nombreTarjeta = (p) => p.tituloCorto || p.titulo;
     const ordenar = (lista) => [...lista].sort((a, b) => nombreTarjeta(a).localeCompare(nombreTarjeta(b), 'es', { sensitivity: 'base' }));
     function pintarProyectos() {
-      const lista = ordenar(D.proyectos.filter((p) => (filtro === 'todo' || esDe(p, filtro)) && (!sub || subsDe(p).includes(sub))));
+      const lista = ordenar(visibles.filter((p) => (filtro === 'todo' || esDe(p, filtro)) && (!sub || subsDe(p).includes(sub))));
       const nombreSub = sub ? ' · ' + D.subareas[filtro][sub] : '';
       $('#lista-proyectos').innerHTML = lista.length
         ? lista.map((p, i) => tarjeta(p, i)).join('')
@@ -203,9 +216,29 @@
       + `<strong>${esc(x.lugar)}</strong>`
       + `<ol class="roles${x.roles.length > 1 ? ' roles--varios' : ''}">${x.roles.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>`
       + '</li>').join('');
-    $('#cuenta-personales').textContent = D.proyectosPersonales.length;
     $('#lista-personales').innerHTML = D.proyectosPersonales.map((x) => `<li><a href="proyecto.html?p=${x.proyecto}">`
       + `<strong>${esc(x.nombre)}</strong><span>${esc(x.rol)} · ${esc(x.fechas)}</span>${icono('flecha')}</a></li>`).join('');
+    // Reconocimientos: sus fotos van pasando solas, como un carrusel (22 dic), salvo
+    // con movimiento reducido; los puntitos de abajo también las cambian.
+    const fotosPremios = D.fotosPremios || [];
+    $('#premios-foto').innerHTML = fotosPremios.map((f, i) => `<img src="${img(f.img)}" alt="${esc(f.texto)}" loading="lazy"${i ? '' : ' class="activa"'} />`).join('')
+      + (fotosPremios.length > 1 ? `<div class="premios-puntos">${fotosPremios.map((f, i) => `<button type="button" data-foto-premio="${i}" aria-label="Foto ${i + 1}" aria-pressed="${i === 0}"></button>`).join('')}</div>` : '');
+    let fotoPremio = 0;
+    const verFotoPremio = (i) => {
+      fotoPremio = (i + fotosPremios.length) % fotosPremios.length;
+      $$('#premios-foto img').forEach((im, j) => im.classList.toggle('activa', j === fotoPremio));
+      $$('[data-foto-premio]').forEach((b, j) => b.setAttribute('aria-pressed', String(j === fotoPremio)));
+    };
+    let pasarPremios = null;
+    if (fotosPremios.length > 1) {
+      if (!reducido) pasarPremios = setInterval(() => verFotoPremio(fotoPremio + 1), 4500);
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-foto-premio]');
+        if (!b) return;
+        clearInterval(pasarPremios);
+        verFotoPremio(Number(b.dataset.fotoPremio));
+      });
+    }
     // Reconocimientos: el premio grande y abajo, en gris, dónde.
     $('#lista-premios').innerHTML = D.premios.map((p, i) => `<li class="premio c-${p.area}" data-revelar style="--i:${i}"><span class="premio-icono">${icono('premio')}</span><div><strong>${esc(p.titulo)}</strong><span>${esc(p.lugar)}</span></div></li>`).join('');
     $('#lista-redes').innerHTML = D.redes.map((r) => (r.url
@@ -424,8 +457,8 @@
     // "alias": los enlaces de proyectos que ahora van dentro de una carpeta (13 dic:
     // proyecto.html?p=the-one abre la carpeta de lyric videos).
     const p = D.proyectos.find((x) => x.id === id || (x.alias || []).includes(id)) || D.proyectos[0];
-    const indice = D.proyectos.indexOf(p);
-    const siguiente = D.proyectos[(indice + 1) % D.proyectos.length];
+    const ronda = D.proyectos.filter((x) => !x.oculto || x === p);
+    const siguiente = ronda[(ronda.indexOf(p) + 1) % ronda.length];
     const videos = p.video ? [p.video, ...(p.extras || [])] : [];
     const medidas = window.ALEBRI_MEDIDAS || {};
     const plantilla = p.plantilla || (p.video && p.video.tipo === 'instagram' ? 'lado' : 'clasica');
@@ -561,8 +594,35 @@
       const elegida = Math.max(0, pestanas.findIndex((t) => '#' + t.id === location.hash));
       // 13 dic: un botón puede llevar el video del proyecto ("reproductor", los
       // cortos) o sus publicaciones de Instagram ("ig", el proceso de Hidden Moves).
+      // Lo que lleva cada parte de un botón: sus posts en carrusel, sus fotos en
+      // cuadrícula o, si todavía no hay material, el aviso de "por agregar".
+      const material = (x) => (x.posts ? carrusel(grupo(x.posts, true), 0, 'carrusel--posts') : '')
+        + (x.imagenes ? (() => { const k = grupo(x.imagenes); return `<div class="identidad-grilla">${x.imagenes.map((_, j) => ampliable(k, j)).join('')}</div>`; })() : '')
+        + (x.pendiente && !x.posts && !x.imagenes ? pendiente('Por agregar', x.pendiente) : '');
       const panel = (t, i) => {
-        let cuerpo = t.reproductor ? reproductor() : t.video ? videoArchivo(t.video) : '';
+        let cuerpo = t.subtitulo ? `<p class="panel-subtitulo">${esc(t.subtitulo)}</p>` : '';
+        cuerpo += t.reproductor ? reproductor() : t.video ? videoArchivo(t.video) : '';
+        // "lugares" (22 dic, DUPR Nationals de La Cocina): sus fotos por país, cada
+        // grupo con un pin y su nombre; en "ig", sus videos de Instagram del evento.
+        if (t.lugares) {
+          cuerpo += t.lugares.map((l) => {
+            const k = grupo(l.imagenes || []);
+            return `<section class="lugar"><h3 class="lugar-nombre">${icono('pin')}${esc(l.lugar)}</h3><div class="identidad-grilla">`
+              + (l.imagenes || []).map((_, j) => ampliable(k, j)).join('')
+              + (l.ig || []).map((x) => pieza({ ig: x.id, texto: x.texto, nota: x.nota, video: x.video })).join('')
+              + '</div></section>';
+          }).join('');
+        }
+        // "campanas" (22 dic, Natuchips): un botoncito por campaña, en orden
+        // cronológico; al tocarlo se ve lo suyo, con su subtítulo y sus secciones.
+        if (t.campanas) {
+          cuerpo += `<div class="campanas" role="group" aria-label="${esc(t.titulo)}">${t.campanas.map((c, j) => `<button class="campana-boton" type="button" aria-pressed="${j === 0}" aria-controls="campana-${t.id}-${j}" data-campana>${esc(c.titulo)}</button>`).join('')}</div>`
+            + t.campanas.map((c, j) => `<div class="campana" id="campana-${t.id}-${j}"${j ? ' hidden' : ''}>`
+              + `<h3 class="campana-titulo">${esc(c.titulo)}</h3>${c.subtitulo ? `<p class="panel-subtitulo">${esc(c.subtitulo)}</p>` : ''}`
+              + material(c)
+              + (c.secciones || []).map((sec) => `<h4 class="titulo-chico">${esc(sec.titulo)}</h4>${material(sec)}`).join('')
+              + '</div>').join('');
+        }
         if (t.imagenes) {
           const k = grupo(t.imagenes);
           const destacadas = t.destacadas ?? 2;
@@ -574,19 +634,19 @@
         // "posts" (14 dic, Redes sociales de LCP y La Cocina): debajo de su lámina
         // general, más chica, un carrusel con sus publicaciones, que en el visor
         // se pasan en horizontal.
-        if (t.posts) cuerpo += `<h3 class="titulo-chico">${esc(t.tituloPosts || 'Publicaciones')}</h3>${carrusel(grupo(t.posts, true), 0, 'carrusel--posts')}`;
+        if (t.posts) cuerpo += (t.tituloPosts === false ? '' : `<h3 class="titulo-chico">${esc(t.tituloPosts || 'Publicaciones')}</h3>`) + carrusel(grupo(t.posts, true), 0, 'carrusel--posts');
         if (t.ig) cuerpo += posts(t.ig);
         if (t.igAbierto) cuerpo += embedIg(t.igAbierto, t.titulo);
         // "videos": clips del proceso (las pruebas de animación de Raíces y El
         // Barril), de dos en dos; al tocarlos se abren en grande.
         if (t.videos) cuerpo += `<h3 class="titulo-chico">${esc(t.tituloVideos || 'En video')}</h3>`
           + `<div class="carpeta-grilla carpeta-grilla--horizontal" style="--cols:2">${t.videos.map(pieza).join('')}</div>`;
-        if (t.pendiente || !cuerpo) cuerpo += pendiente('Por agregar', t.pendiente || 'Material por agregar');
+        if (t.pendiente || !cuerpo || (t.subtitulo && cuerpo === `<p class="panel-subtitulo">${esc(t.subtitulo)}</p>`)) cuerpo += pendiente('Por agregar', t.pendiente || 'Material por agregar');
         return `<div class="panel-pestana" role="tabpanel" id="panel-${t.id}" aria-labelledby="pestana-${t.id}" tabindex="0"${i === elegida ? '' : ' hidden'}>${cuerpo}</div>`;
       };
       return '<div class="caja"><div class="ficha-identidad">'
         + `<div class="identidad-texto">${etiquetas}<h1>${esc(p.titulo)}</h1>${meta}`
-        +   `<p class="ficha-texto">${esc(p.texto)}</p>${procesoLista()}<div class="identidad-datos">${datos()}</div></div>`
+        +   `<p class="ficha-texto">${esc(p.textoAbierto || p.texto)}</p>${procesoLista()}<div class="identidad-datos">${datos()}</div></div>`
         + '<div class="identidad-media">'
         +   `<div class="pestanas" role="tablist" aria-label="Lo que hice para ${esc(p.tituloCorto || p.titulo)}">${pestanas.map((t, i) => `<button class="pestana" type="button" role="tab" id="pestana-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === elegida}" tabindex="${i === elegida ? 0 : -1}" data-pestana="${t.id}">${esc(t.titulo)}</button>`).join('')}</div>`
         +   pestanas.map(panel).join('')
@@ -665,12 +725,15 @@
     // Cada pieza es un post de Instagram ("ig"), un video de YouTube ("youtube") o
     // de Behance ("behance", con su imagen en "img"); al tocarla se abre ahí mismo.
     const miniatura = (x) => img(x.img || `${x.youtube ? 'yt/' + x.youtube : 'ig/' + x.ig}.webp`);
+    // 22 dic: con "proyecto", la pieza lleva a la página de ese proyecto (en Arte e
+    // ilustración, la ilustración con la UMA). "video" pone el play a un post de Instagram.
     const pieza = (x) => {
       const destino = x.ig ? `data-ig="${x.ig}"` : x.youtube ? `data-yt="${x.youtube}"` : `data-behance="${x.behance}"`;
-      return `<button class="post" type="button" ${destino} data-titulo="${esc(x.texto)}">`
-        + `<img src="${miniatura(x)}" alt="" loading="lazy"${x.encuadre ? ` style="object-position:${x.encuadre}"` : ''} />`
-        + (x.ig ? '' : `<i class="post-play">${icono('play')}</i>`)
-        + `<span>${esc(x.texto)}${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</span></button>`;
+      const adentro = `<img src="${miniatura(x)}" alt="" loading="lazy"${x.encuadre ? ` style="object-position:${x.encuadre}"` : ''} />`
+        + (x.ig && !x.video ? '' : `<i class="post-play">${icono('play')}</i>`)
+        + `<span>${esc(x.texto)}${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</span>`;
+      if (x.proyecto) return `<a class="post" href="proyecto.html?p=${x.proyecto}">${adentro}</a>`;
+      return `<button class="post" type="button" ${destino} data-titulo="${esc(x.texto)}">${adentro}</button>`;
     };
     function carpeta() {
       // De a 3, 4 o 5 por fila según cuántas haya (las horizontales, de a 2 o 3), y
@@ -842,6 +905,16 @@
       }
       const pe = e.target.closest('[data-pestana]');
       if (pe) elegirPestana(pe);
+      // Las campañas de Natuchips: se ve solo la elegida.
+      const ca = e.target.closest('[data-campana]');
+      if (ca) {
+        $$('[data-campana]', ca.parentElement).forEach((b) => {
+          const si = b === ca;
+          b.setAttribute('aria-pressed', String(si));
+          $('#' + b.getAttribute('aria-controls')).hidden = !si;
+        });
+        carruseles();
+      }
       const ma = e.target.closest('[data-marca]');
       if (ma) abrirMarca(ma);
       if (e.target.classList?.contains('visor-pista')) e.target.closest('dialog').close(); // toque fuera de las imágenes

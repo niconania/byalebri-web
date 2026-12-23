@@ -53,10 +53,30 @@ window.ALEBRI = {
 
   // Cifras: "+7 años" y los cortometrajes los confirmó el 4 dic (4 animados:
   // El Barril de Amontillado, Raíces, Caramelín y Hidden Moves; y 2 documentales:
-  // Negozoo y otro que falta nombrar). Marcas y proyectos siguen sin confirmar.
+  // Negozoo y Las Evas). 22 dic: sale "proyectos publicados" y las marcas son las
+  // de la lista de abajo (las cuenta la web), con sus logos a la izquierda.
+  // Marcas con las que he trabajado (22 dic, en el orden en que las dijo). Su logo
+  // es una silueta en img/marcas/<id>.png que la web pinta del color del texto.
+  marcas: [
+    { id: 'bake-the-cake', nombre: 'Bake the Cake' },
+    { id: 'golden', nombre: 'Golden' },
+    { id: 'los-costillas', nombre: 'Los Costillas' },
+    { id: 'uma', nombre: 'Universidad Monteávila' },
+    { id: 'lcp', nombre: 'LCP · Liga Venezolana de Clubes de Pickleball' },
+    { id: 'la-cocina', nombre: 'La Cocina Pickleball' },
+    { id: 'natuchips', nombre: 'Natuchips' },
+    { id: 'outline', nombre: 'OUTLINE' },
+    { id: 'souvenir', nombre: 'Souvenir' },
+    { id: 'churromania', nombre: 'Churromania' },
+    { id: 'aropharma', nombre: 'Aropharma' },
+    { id: 'point4padel', nombre: 'Point 4 Padel' },
+    { id: 'vincenti', nombre: 'Laboratorios Vincenti' },
+    { id: 'amarillo', nombre: 'Amarillo Creative Lab' },
+    { id: 'debar', nombre: 'Debar Inc.' },
+  ],
+
   numeros: [
-    { valor: 15, texto: 'marcas en redes sociales' },
-    { valor: 14, texto: 'proyectos publicados' },
+    { marcas: true, texto: 'marcas con las que he trabajado' },
     { valor: 4, texto: 'cortometrajes animados', junto: { valor: 2, texto: 'documentales' } },
     { valor: 7, texto: 'años creando', prefijo: '+' },
   ],
@@ -150,7 +170,7 @@ window.ALEBRI = {
       // Una marca con varios trabajos: identidad, redes e impresos y BTL. Sale en
       // cada una de esas divisiones de Diseño. 11 dic: arriba de las láminas, una
       // pestaña por trabajo (la elegida se pinta del color del área).
-      id: 'lcp', area: 'diseno', sub: ['identidad', 'redes', 'impresos'], titulo: 'LCP · Liga Venezolana de Clubes de Pickleball', tituloCorto: 'LCP Pickleball', tipo: 'Identidad visual', anio: '2024', plantilla: 'identidad',
+      id: 'lcp', area: 'diseno', sub: ['identidad', 'redes'], titulo: 'LCP · Liga Venezolana de Clubes de Pickleball', tituloCorto: 'LCP Pickleball', tipo: 'Identidad visual', anio: '2024', plantilla: 'identidad',
       portada: 'portadas/lcp.webp',
       texto: 'Identidad para la Liga Venezolana de Clubes de Pickleball: concepto, paleta, tipografías, versiones del logo y sus aplicaciones en redes sociales, credenciales y merch.',
       proceso: ['Concepto', 'Paleta y tipografías', 'Aplicaciones en redes', 'Mockups y usos indebidos'],
@@ -159,7 +179,6 @@ window.ALEBRI = {
       pestanas: [
         { id: 'identidad-visual', titulo: 'Identidad visual', imagenes: ['lcp/01.webp', 'lcp/02.webp', 'lcp/03.webp', 'lcp/04.webp', 'lcp/05.webp', 'lcp/06.webp', 'lcp/07.webp', 'lcp/08.webp', 'lcp/09.webp', 'lcp/10.webp'] },
         { id: 'redes-sociales', titulo: 'Redes sociales', imagenes: ['lcp/redes-01.webp', 'lcp/redes-02.webp'], posts: ['redes-sociales/lcp-12.webp', 'redes-sociales/lcp-13.webp', 'redes-sociales/lcp-14.webp', 'redes-sociales/lcp-08.webp', 'redes-sociales/lcp-06.webp', 'redes-sociales/lcp-09.webp', 'redes-sociales/lcp-10.webp', 'redes-sociales/lcp-11.webp', 'redes-sociales/lcp-03.webp', 'redes-sociales/lcp-02.webp', 'redes-sociales/lcp-01.webp', 'redes-sociales/lcp-04.webp', 'redes-sociales/lcp-07.webp', 'redes-sociales/lcp-05.webp'] },
-        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', pendiente: 'El material para sus eventos.' },
       ],
       herramientas: ['Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'Ver en Behance', url: 'https://www.behance.net/gallery/207706993/Diseno-de-Identidad-Visual-LCP' }, { texto: 'Instagram · @pickleball.lcp', url: 'https://www.instagram.com/pickleball.lcp/' }],
@@ -168,14 +187,15 @@ window.ALEBRI = {
       // 11 dic: la misma diagramación de LCP. En "Identidad visual", primero su
       // animación (Drive, "Intro sin cambio") y después concepto, elementos
       // gráficos y calcomanías; en "Colecciones", sus fotos profesionales.
-      id: 'outline', area: 'diseno', sub: ['identidad'], titulo: 'OUTLINE', tipo: 'Identidad visual · marca propia', anio: '2022', plantilla: 'identidad',
+      id: 'outline', area: 'diseno', sub: ['identidad', 'redes'], titulo: 'OUTLINE', tipo: 'Identidad visual · marca propia', anio: '2022', plantilla: 'identidad',
       portada: 'portadas/outline.webp',
       texto: 'Mi marca de franelas estampadas. La llevé de punta a punta: la marca, las colecciones, la operación y sus redes.',
       proceso: ['Dirección general', 'Dirección creativa de la marca', 'Operaciones y logística', 'Diseño gráfico para las camisas', 'Manejo de redes sociales'],
       pestanas: [
         { id: 'identidad-visual', titulo: 'Identidad visual', video: { tipo: 'archivo', src: 'video/outline.mp4', poster: 'proyectos/outline/video-poster.webp' }, imagenes: ['outline/02.webp', 'outline/03.webp', 'outline/04.webp'] },
-        { id: 'colecciones', titulo: 'Colecciones', forma: 'grilla', imagenes: ['outline/foto-01.webp', 'outline/foto-02.webp', 'outline/foto-03.webp', 'outline/foto-04.webp', 'outline/foto-05.webp', 'outline/foto-06.webp', 'outline/foto-07.webp', 'outline/foto-08.webp', 'outline/foto-09.webp', 'outline/foto-10.webp', 'outline/foto-11.webp'] },
-        { id: 'redes-sociales', titulo: 'Redes sociales', pendiente: 'Las publicaciones de @outline.ve.' },
+        { id: 'colecciones', titulo: 'Colecciones', forma: 'grilla', imagenes: ['outline/foto-01.webp', 'outline/foto-02.webp', 'outline/foto-03.webp', 'outline/foto-05.webp', 'outline/foto-06.webp', 'outline/foto-07.webp', 'outline/foto-08.webp', 'outline/foto-09.webp', 'outline/foto-10.webp', 'outline/foto-11.webp'] },
+        // 22 dic: sus posts. Primero el carrusel de la segunda colección, luego la primera.
+        { id: 'redes-sociales', titulo: 'Redes sociales', posts: ['outline/redes-01.webp', 'outline/redes-02.webp', 'outline/redes-03.webp', 'outline/redes-04.webp', 'outline/redes-05.webp', 'outline/redes-06.webp', 'outline/redes-07.webp', 'outline/redes-08.webp', 'outline/redes-09.webp'] },
       ],
       herramientas: ['Illustrator', 'Photoshop', 'Lightroom'],
       enlaces: [{ texto: 'Instagram · @outline.ve', url: 'https://www.instagram.com/outline.ve/' }],
@@ -206,27 +226,33 @@ window.ALEBRI = {
       // 4 dic: con la Monteávila también hizo redes e impresos; van en su página.
       id: 'uma', area: 'diseno', sub: ['ilustracion', 'redes', 'impresos'], titulo: 'Universidad Monteávila', tituloCorto: 'Universidad Monteávila', tipo: 'Mascota, redes e impresos', anio: '2020', plantilla: 'identidad',
       portada: 'portadas/uma.webp',
-      premio: 'Ganadora · Mascota Universidad Monteávila 2020',
       texto: 'Un búho como mascota de la UMA, el diseño ganador de 2020 en la Universidad Monteávila: paleta, poses y aplicaciones en calcomanías, chapas, lanyards y hoodies.',
       proceso: ['Personaje y paleta', 'Poses', 'Aplicaciones'],
       pestanas: [
         { id: 'mascota', titulo: 'Mascota', imagenes: ['uma/01.webp', 'uma/02.webp', 'uma/03.webp', 'uma/04.webp', 'uma/05.webp', 'uma/06.webp', 'uma/07.webp', 'uma/08.webp', 'uma/09.webp', 'uma/10.webp', 'uma/11.webp', 'uma/12.webp'] },
         { id: 'redes-sociales', titulo: 'Redes sociales', posts: ['uma/redes-01.webp', 'uma/redes-02.webp'] },
-        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', imagenes: ['uma/btl-01.webp', 'uma/btl-02.webp', 'uma/btl-03.webp', 'uma/btl-04.webp'], pendiente: 'Fotos de los impresos ya hechos.' },
+        // 22 dic: primero las fotos de los impresos ya puestos y luego los originales, todos del mismo alto.
+        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', posts: ['uma/btl-foto-01.webp', 'uma/btl-foto-02.webp', 'uma/btl-01.webp', 'uma/btl-02.webp', 'uma/btl-03.webp', 'uma/btl-04.webp'], tituloPosts: false, pendiente: 'Más fotos de los impresos ya puestos.' },
       ],
       herramientas: ['Illustrator', 'Photoshop'],
       enlaces: [{ texto: 'La mascota en Behance', url: 'https://www.behance.net/gallery/126435623/Mascota-UMA-Buho' }],
     },
     {
-      // 11 dic: pestañas de redes sociales, impresos y BTL y DUPR Nationals. La
-      // portada nueva es el centro de su collage de DUPR, sin los bordes grises.
-      id: 'la-cocina', area: 'diseno', sub: ['redes', 'impresos'], titulo: 'La Cocina Pickleball', tipo: 'Redes, impresos y DUPR Nationals', anio: '2023–2025', plantilla: 'identidad',
+      // 11 dic: pestañas de redes sociales y DUPR Nationals (22 dic: sin impresos y
+      // BTL). 22 dic: la portada es su logo en blanco sobre negro.
+      id: 'la-cocina', area: 'diseno', sub: ['redes', 'impresos'], titulo: 'La Cocina Pickleball', tipo: 'Redes y DUPR Nationals', anio: '2023–2025', plantilla: 'identidad',
       portada: 'portadas/la-cocina.webp',
       texto: 'Fui la diseñadora in-house de La Cocina Pickleball: el contenido para sus redes y la identidad de su torneo DUPR Nationals, con el material para el evento.',
       pestanas: [
         { id: 'redes-sociales', titulo: 'Redes sociales', destacadas: 1, imagenes: ['la-cocina/01.webp'], posts: ['redes-sociales/la-cocina-01.webp', 'redes-sociales/la-cocina-02.webp', 'redes-sociales/la-cocina-03.webp', 'redes-sociales/la-cocina-04.webp', 'redes-sociales/la-cocina-05.webp', 'redes-sociales/la-cocina-06.webp', 'redes-sociales/la-cocina-07.webp', 'redes-sociales/la-cocina-08.webp', 'redes-sociales/la-cocina-09.webp', 'redes-sociales/la-cocina-10.webp', 'redes-sociales/la-cocina-11.webp'] },
-        { id: 'impresos-y-btl', titulo: 'Impresos y BTL', imagenes: ['la-cocina/pop-01.webp', 'la-cocina/pop-02.webp'], pendiente: 'Fotos de los impresos ya hechos.' },
-        { id: 'dupr-nationals', titulo: 'DUPR Nationals', forma: 'grilla', imagenes: ['la-cocina/dupr-01.webp', 'la-cocina/dupr-02.webp', 'la-cocina/dupr-03.webp', 'la-cocina/dupr-04.webp', 'la-cocina/dupr-05.webp'] },
+        // 22 dic: sin Impresos y BTL. El DUPR va por país, con un pin (Venezuela,
+        // España y Puerto Rico), y en Venezuela sus videos del backing en Instagram.
+        { id: 'dupr-nationals', titulo: 'DUPR Nationals', lugares: [
+          { lugar: 'Venezuela', imagenes: ['la-cocina/dupr-ve-01.webp', 'la-cocina/dupr-ve-02.webp', 'la-cocina/dupr-ve-03.webp', 'la-cocina/dupr-ve-04.webp', 'la-cocina/dupr-ve-05.webp', 'la-cocina/dupr-ve-06.webp', 'la-cocina/dupr-ve-07.webp', 'la-cocina/dupr-ve-08.webp', 'la-cocina/dupr-ve-09.webp', 'la-cocina/dupr-ve-10.webp', 'la-cocina/dupr-ve-11.webp'],
+            ig: [{ id: 'C2sYG7FO44L', texto: 'Proceso del backing', nota: 'Con Andrea Goncalves', video: true }, { id: 'C33C4CyuOMd', texto: 'Los easter eggs del backing', video: true }, { id: 'C23QQAYrlV6', texto: 'DUPR Nationals dump' }] },
+          { lugar: 'España', imagenes: ['la-cocina/dupr-es-01.webp', 'la-cocina/dupr-es-02.webp'] },
+          { lugar: 'Puerto Rico', imagenes: ['la-cocina/dupr-pr-01.webp'] },
+        ] },
       ],
       herramientas: ['Photoshop', 'Illustrator'],
       enlaces: [{ texto: 'Instagram de La Cocina', url: 'https://www.instagram.com/lacocina.pickleball/' }],
@@ -237,8 +263,24 @@ window.ALEBRI = {
       // y sus imágenes van protegidas en el servidor (PHP en Hostinger).
       id: 'natuchips', area: 'diseno', sub: ['redes', 'impresos'], titulo: 'Natuchips', tipo: 'Proyecto privado', anio: '',
       // Clave de prueba: "natuchips" (va su SHA-256, no la clave).
-      privado: 'e8886b9ff6535aa39b8cccc9bb1f81ccedf9b74dcf71341392c91fd23d75dced', pendiente: 'Material por agregar',
+      privado: 'e8886b9ff6535aa39b8cccc9bb1f81ccedf9b74dcf71341392c91fd23d75dced',
       texto: 'Por contrato, este trabajo no se muestra en público. Si quieres verlo, escríbeme y te paso la clave.',
+      // 22 dic: su página tiene tres botones. En Campañas, una por una en orden
+      // cronológico ("campanas"); cada una puede llevar un subtítulo y secciones.
+      // Todo queda "por agregar" hasta que mande el material ordenado.
+      plantilla: 'identidad', tituloCorto: 'Natuchips',
+      textoAbierto: 'Lo que hice para Natuchips en Amarillo Creative Lab: sus redes sociales, sus campañas y Golea y gana.',
+      pestanas: [
+        { id: 'redes-sociales', titulo: 'Redes sociales', pendiente: 'Las publicaciones de Natuchips.' },
+        { id: 'campanas', titulo: 'Campañas', campanas: [
+          { titulo: 'Lanzamiento de nueva imagen', pendiente: 'El lanzamiento de la nueva imagen.' },
+          { titulo: 'Carnavales y Semana Santa', secciones: [{ titulo: 'Carnavales', pendiente: 'Las publicaciones de Carnavales.' }, { titulo: 'Semana Santa', pendiente: 'Las publicaciones de Semana Santa.' }] },
+          { titulo: 'Lanzamiento Yuca', subtitulo: 'Desarrollo gráfico de campaña en punto de venta, BTL digital y brand trip al Vigía.', pendiente: 'El lanzamiento de Natuchips Yuca.' },
+          { titulo: 'Lanzamiento Yuca Limón', pendiente: 'El lanzamiento de Natuchips Yuca Limón.' },
+          { titulo: 'Multimarca Navidad 2026', pendiente: 'La campaña multimarca de Navidad 2026.' },
+        ] },
+        { id: 'golea-y-gana', titulo: 'Golea y gana', subtitulo: '(Doritos, patrocinante oficial de la FIFA 2026)', pendiente: 'Las fotos y el video de Golea y gana.' },
+      ],
     },
 
     {
@@ -395,7 +437,7 @@ window.ALEBRI = {
       id: 'arte', area: 'contenido', sub: ['arte'], titulo: 'Arte e ilustración', tipo: 'Publicaciones en Instagram', anio: '2024–2026', plantilla: 'carpeta',
       portada: 'ig/DAZWz7WSkHZ.webp',
       texto: 'Ilustraciones y arte que publico en mi Instagram.',
-      bloques: [{ items: [{ ig: 'DAZWz7WSkHZ', texto: 'Hay conexiones tan fuertes' }, { ig: 'C-TXxaiy2m3', texto: 'Ilustración' }, { ig: 'DKxtfTCpIEc', texto: 'Ilustración' }, { ig: 'DFY8pEPvrtb', texto: 'Con la Universidad Monteávila' }, { ig: 'DZqhPL0glKF', texto: 'Arte' }] }],
+      bloques: [{ items: [{ ig: 'DAZWz7WSkHZ', texto: 'Hay conexiones tan fuertes' }, { ig: 'C-TXxaiy2m3', texto: 'Ilustración' }, { ig: 'DKxtfTCpIEc', texto: 'Ilustración' }, { ig: 'DFY8pEPvrtb', proyecto: 'monteavila', texto: 'Con la Universidad Monteávila' }, { ig: 'DZqhPL0glKF', texto: 'Arte' }] }],
       enlaces: [{ texto: 'Instagram · @byalebri', url: 'https://www.instagram.com/byalebri/' }],
     },
     {
@@ -425,6 +467,9 @@ window.ALEBRI = {
     {
       // 13 dic: la ilustración lo más grande posible, pasando sus páginas (las 7 del
       // carrusel de Instagram, en img/proyectos/monteavila/), y el proceso al lado.
+      // 22 dic: no sale en la grilla de proyectos porque ya está en Arte e ilustración,
+      // que lleva a esta página.
+      oculto: true,
       id: 'monteavila', area: 'contenido', sub: ['colaboraciones', 'arte'], titulo: 'Ilustración con la UMA', tipo: 'Colaboración · Universidad Monteávila', anio: '2025', plantilla: 'lado',
       portada: 'ig/DFY8pEPvrtb.webp',
       texto: 'Una ilustración que hicimos con la Universidad Monteávila, y su proceso.',
@@ -448,6 +493,8 @@ window.ALEBRI = {
 
   // Reconocimientos: de su CV (24 nov). 4 dic: el premio grande y abajo, en gris,
   // dónde. Faltan sus fotos de los reconocimientos. 17 dic: Diseñadora del año.
+  // 22 dic: varias fotos que van pasando solas; por ahora solo está la de Young Lions.
+  fotosPremios: [{ img: 'redes/young-lions.webp', texto: 'Alejandra con su equipo en Young Lions' }],
   premios: [
     { titulo: 'Diseñadora del año', lugar: 'WOS Awards 2026 · Amarillo Creative Lab', area: 'diseno' },
     { titulo: 'Shortlist Digital', lugar: 'Young Lions Cannes Venezuela · 2026', area: 'animacion' },
@@ -459,11 +506,11 @@ window.ALEBRI = {
 
   // Experiencia: línea de tiempo horizontal, de izquierda (lo primero) a derecha,
   // como en LinkedIn y sin la descripción de cada cargo (4 dic). En Amarillo
-  // Creative Lab su cargo es para Natuchips: no se nombra hasta que ella confirme.
+  // Creative Lab su cargo es para Natuchips (22 dic: ella pidió nombrarlo).
   experiencia: [
     { lugar: 'Debar Inc.', fechas: 'Ago 2022 – Sep 2023', roles: ['Pasante de producción', 'Pasante de diseño', 'Diseñadora gráfica junior'] },
     { lugar: 'La Cocina Pickleball', fechas: 'Oct 2023 – Ene 2025', roles: ['Lead Graphic Designer'] },
-    { lugar: 'Amarillo Creative Lab', fechas: 'Jun 2025 – actualidad', roles: ['Lead Graphic Designer'] },
+    { lugar: 'Amarillo Creative Lab', fechas: 'Jun 2025 – actualidad', roles: ['Lead Graphic Designer (Natuchips)'] },
   ],
   proyectosPersonales: [
     { nombre: 'Quemadito Podcast', rol: 'Co-creadora y host', fechas: 'Feb 2025 – actualidad', proyecto: 'podcast' },

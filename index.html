@@ -37,7 +37,10 @@
             </div>
           </div>
         </div>
-        <div class="numeros" id="numeros"></div>
+        <div class="numeros-fila">
+          <ul class="marcas-logos" id="marcas-logos" aria-label="Marcas con las que he trabajado"></ul>
+          <div class="numeros" id="numeros"></div>
+        </div>
       </div>
     </section>
 
@@ -52,7 +55,7 @@
           <p class="ceja">Sobre mí</p>
           <h2>Soy Alejandra Briceño Cherubini, <em>alebri.</em></h2>
           <p>Comunicadora visual de Caracas. Diseño identidades y redes para marcas, animo, y hago cine animado: Raíces, mi corto, tuvo una Mención Especial en Cortoscopio 2023.</p>
-          <p>He trabajado con la agencia Debar Inc., como diseñadora in-house en La Cocina Pickleball y por mi cuenta, con marcas como Cetaphil, Churromania y Aropharma.</p>
+          <p>He trabajado con la agencia Debar Inc., como diseñadora in-house en La Cocina Pickleball y por mi cuenta, con marcas como Churromania, Aropharma y Laboratorios Vincenti.</p>
           <div class="sobre-datos">
             <details class="desplegable">
               <summary id="desplegar-programas"><h3>Programas</h3> <span class="cuenta" id="cuenta-habilidades"></span></summary>
@@ -98,18 +101,16 @@
           <h2>Dónde <em>he trabajado.</em></h2>
         </div>
         <ol class="linea-tiempo" id="lista-experiencia"></ol>
-        <details class="desplegable desplegable--claro">
-          <summary id="desplegar-personales"><h3>Proyectos personales</h3> <span class="cuenta" id="cuenta-personales"></span></summary>
+        <div class="personales-bloque">
+          <h3 class="personales-titulo">Proyectos personales</h3>
           <ul class="personales" id="lista-personales"></ul>
-        </details>
+        </div>
       </div>
     </section>
 
     <section class="seccion seccion--blanca" id="premios">
       <div class="caja premios-grilla">
-        <figure class="premios-foto" data-revelar>
-          <img src="img/redes/young-lions.webp" alt="Alejandra con su equipo en Young Lions" loading="lazy" />
-        </figure>
+        <figure class="premios-foto" id="premios-foto" data-revelar></figure>
         <div>
           <p class="ceja">Reconocimientos</p>
           <h2>El trabajo <em>también habla afuera.</em></h2>

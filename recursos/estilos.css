@@ -211,15 +211,23 @@ body[data-area="todo"] .cabecera .boton--acento { background: var(--azul); color
 .t-rosado { color: var(--rosado); }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.numeros { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 44px; border-top: 2px solid var(--tinta); }
-.numero { padding: 24px 20px 30px 0; }
-.numero + .numero { padding-left: 24px; border-left: 1px solid var(--linea); }
-.numero strong { display: block; font-size: clamp(48px, 5.6vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+/* 22 dic: a la izquierda, los logos de las marcas con las que ha trabajado; a la
+   derecha, los números (las marcas y los años arriba, los cortos y documentales abajo). */
+.numeros-fila { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 56px; margin-top: 44px; border-top: 2px solid var(--tinta); }
+.marcas-logos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 28px; align-content: center; margin: 0; padding: 30px 0; list-style: none; }
+.marca-logo { display: grid; place-items: center; height: 52px; }
+.marca-logo span { display: block; width: 100%; max-width: 130px; height: 100%; background: var(--tinta); opacity: .8; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transform: scale(var(--escala, 1)); transition: opacity .25s, background-color .25s; }
+.marca-logo:hover span { opacity: 1; background: var(--acento-texto); }
+.marca-logo--texto { font-size: 14px; font-weight: 800; line-height: 1.1; text-align: center; letter-spacing: -0.01em; opacity: .8; }
+.marca-logo--img img { width: auto; max-width: min(100%, 130px); height: auto; max-height: 52px; object-fit: contain; opacity: .8; }
+.numeros { display: grid; grid-template-columns: 1fr 1fr; align-content: center; }
+.numero { padding: 24px 0 26px 28px; border-left: 1px solid var(--linea); }
+.numero strong { display: block; font-size: clamp(48px, 5.2vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .numero:nth-child(1) strong { color: var(--azul); }
-.numero:nth-child(2) strong { color: #e8a21c; }
-.numero:nth-child(3) strong { color: var(--rosado); }
+.numero:nth-child(2) strong { color: var(--rosado); }
+.numero:nth-child(3) strong { color: #e8a21c; }
 .numero span { display: block; margin-top: 8px; font-size: 15.5px; color: var(--gris); }
-.numero--doble { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 28px; }
+.numero--doble { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 28px; grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--linea); }
 
 /* ── Secciones ── */
 .seccion { padding: 96px 0; }
@@ -323,12 +331,9 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .roles--varios li { position: relative; padding-left: 20px; }
 .roles--varios li::before { content: ''; position: absolute; left: 3px; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--tinta); }
 .roles--varios li + li::after { content: ''; position: absolute; left: 6px; bottom: calc(100% - .55em); height: calc(100% - 2px); border-left: 2px solid var(--linea); }
-/* Proyectos personales: la misma ventanita que Programas, sobre claro. */
-.desplegable.desplegable--claro summary { border-color: var(--linea); }
-.desplegable.desplegable--claro summary:hover { border-color: var(--tinta); }
-.desplegable.desplegable--claro summary h3 { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-.desplegable.desplegable--claro summary .cuenta { color: var(--gris); }
-.desplegable.desplegable--claro summary .icono { color: var(--tinta); }
+/* Proyectos personales: 22 dic, a la vista, sin desplegar. */
+.personales-bloque { margin-top: 40px; }
+.personales-titulo { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .personales { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
 .personales a {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 14px; padding: 16px 20px; border: 2px solid var(--linea);
@@ -341,8 +346,13 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 
 /* Reconocimientos */
 .premios-grilla { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: center; }
-.premios-foto { margin: 0; overflow: hidden; border-radius: var(--radio); transform: rotate(-2deg); box-shadow: 0 24px 50px rgba(0, 0, 0, .14); }
-.premios-foto img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.premios-foto { position: relative; width: 100%; aspect-ratio: 4 / 5; margin: 0; overflow: hidden; border-radius: var(--radio); background: #e5e2df; transform: rotate(-2deg); box-shadow: 0 24px 50px rgba(0, 0, 0, .14); }
+/* 22 dic: sus fotos se van turnando (si hay más de una), con puntitos abajo. */
+.premios-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s; }
+.premios-foto img.activa { opacity: 1; }
+.premios-puntos { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 8px; }
+.premios-puntos button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .55); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); cursor: pointer; }
+.premios-puntos button[aria-pressed="true"] { background: #fff; }
 .premios { display: grid; gap: 14px; margin: 30px 0 0; padding: 0; list-style: none; }
 .premio { display: grid; grid-template-columns: 54px 1fr; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 18px; background: var(--fondo); }
 .premio-icono { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--c); color: var(--c-texto); }
@@ -511,6 +521,23 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .identidad-grilla .ampliar { overflow: hidden; border-radius: 12px; background: #e5e2df; }
 .identidad-grilla img { aspect-ratio: 2 / 3; object-fit: cover; transition: transform .4s; }
 .identidad-grilla .ampliar:hover img { transform: scale(1.04); }
+/* 22 dic: en la cuadrícula también van posts de Instagram (los videos del DUPR), del mismo alto. */
+.identidad-grilla .post { aspect-ratio: 2 / 3; border-radius: 12px; }
+.identidad-grilla .post span { font-size: 12px; }
+.identidad-grilla .post-play { width: 44px; height: 44px; }
+/* 22 dic (DUPR Nationals): las fotos por país, cada grupo con su pin. */
+.lugar + .lugar { margin-top: 28px; }
+.lugar-nombre { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+.lugar-nombre .icono { width: 19px; height: 19px; color: var(--acento-texto); }
+/* Subtítulo de un botón o de una campaña (Natuchips). */
+.panel-subtitulo { max-width: 46em; margin: 0 0 16px; font-size: 16px; color: var(--gris); }
+/* 22 dic (Natuchips): un botoncito por campaña, y debajo, la elegida. */
+.campanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--linea); }
+.campana-boton { padding: 7px 14px; border: 1.5px solid var(--linea); border-radius: 999px; background: #fff; color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .2s, background-color .2s, color .2s; }
+.campana-boton:hover { border-color: var(--tinta); }
+.campana-boton[aria-pressed="true"] { border-color: var(--tinta); background: var(--tinta); color: #fff; }
+.campana-titulo { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.campana .titulo-chico { margin-top: 22px; }
 .identidad-primeras { display: grid; background: #e5e2df; }
 .seccion-marca { margin-top: 34px; }
 .seccion-marca .titulo-chico { margin-top: 0; }
@@ -763,9 +790,12 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .hito-punto { left: -34px; top: 2px; }
   .personales { grid-template-columns: 1fr; }
   .sobre-datos { grid-template-columns: 1fr; }
-  .numeros { grid-template-columns: 1fr 1fr; }
-  .numero:nth-child(3) { padding-left: 0; border-left: 0; }
-  .numero:nth-child(n+3) { border-top: 1px solid var(--linea); }
+  .numeros-fila { grid-template-columns: 1fr; }
+  .numeros { order: -1; }
+  .numero:nth-child(1), .numero--doble { padding-left: 0; border-left: 0; }
+  .marcas-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 22px; padding: 26px 0 10px; border-top: 1px solid var(--linea); }
+  .marca-logo { height: 42px; }
+  .marca-logo--img img { max-height: 42px; }
   .proyectos { grid-template-columns: 1fr 1fr; }
   .premios-foto { max-width: 380px; }
 }
@@ -800,6 +830,8 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .carrusel--posts .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 20px) / 3 * 1.25); }
   .panel-pestana .carrusel--posts .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 20px) / 2.4 * 1.25); }
   .identidad-grilla { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .identidad-grilla .post span { left: 5px; right: 5px; bottom: 5px; padding: 3px 6px; font-size: 10.5px; }
+  .identidad-grilla .post-play { width: 34px; height: 34px; }
   .carrusel--laminas .carrusel-pista .ampliar img { height: calc((100cqw - 20px) / 2.4 * 9 / 16); }
   .carpeta-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .carpeta-grilla--horizontal { grid-template-columns: 1fr; }
