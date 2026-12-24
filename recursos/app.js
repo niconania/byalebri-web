@@ -4,14 +4,51 @@
 // proyecto (con sus plantillas, carruseles, visor y publicaciones de Instagram)
 // y el formulario de contacto (que no envía).
 (function () {
-  const D = window.ALEBRI;
+  // Idioma (24 dic): ?lang=en o ?lang=es lo elige y queda guardado; si no, el último
+  // elegido (español por defecto). En inglés, el contenido de datos-en.js se funde
+  // con el de datos.js y la interfaz sale de interfaz-en.js.
+  const leer = () => { try { return localStorage.getItem('alebri-idioma'); } catch (e) { return null; } };
+  const pedido = new URLSearchParams(location.search).get('lang');
+  if (pedido === 'en' || pedido === 'es') { try { localStorage.setItem('alebri-idioma', pedido); } catch (e) { /* sin almacenamiento */ } }
+  const idioma = (pedido === 'en' || pedido === 'es') ? pedido : (leer() === 'en' ? 'en' : 'es');
+  const INTERFAZ = idioma === 'en' ? (window.ALEBRI_INTERFAZ_EN || {}) : null;
+  const t = (es, vars = {}) => String((INTERFAZ && INTERFAZ.ui && INTERFAZ.ui[es]) || es).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+  const tx = t; // donde "t" es otra cosa (un botón de ficha)
+  const slug = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // Funde la traducción con el original: objetos clave por clave; "proyectos" y
+  // "pestanas" por id (vienen como objetos con el id de clave); las listas de
+  // textos se reemplazan enteras; las demás listas, elemento por elemento.
+  const esObjeto = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const fusionar = (base, extra) => {
+    if (extra === undefined || extra === null) return base;
+    if (Array.isArray(base)) {
+      if (esObjeto(extra)) return base.map((b) => (esObjeto(b) && b.id && extra[b.id] ? fusionar(b, extra[b.id]) : b));
+      if (!Array.isArray(extra)) return base;
+      if (base.every((b) => !esObjeto(b))) return extra.slice();
+      return base.map((b, i) => (i < extra.length ? fusionar(b, extra[i]) : b));
+    }
+    if (esObjeto(base)) {
+      if (!esObjeto(extra)) return base;
+      const r = { ...base };
+      Object.keys(extra).forEach((k) => {
+        if (k in base) r[k] = fusionar(base[k], extra[k]);
+        else if (!esObjeto(extra[k])) r[k] = extra[k];
+      });
+      return r;
+    }
+    return typeof extra === typeof base || base === undefined ? extra : base;
+  };
+  // Los botones que salen de un título (las secciones de Quemadito) guardan su id
+  // en español, para que el enlace a un botón sirva en los dos idiomas.
+  (window.ALEBRI.proyectos || []).forEach((x) => (x.bloques || []).forEach((b) => { if (b.titulo && !b.id) b.id = slug(b.titulo); }));
+  const D = idioma === 'en' && window.ALEBRI_EN && window.ALEBRI_EN.contenido ? fusionar(window.ALEBRI, window.ALEBRI_EN.contenido) : window.ALEBRI;
   const pagina = document.body.dataset.pagina;
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (sel, raiz = document) => raiz.querySelector(sel);
   const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
   const img = (ruta) => 'img/' + ruta;
-  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? t(uno) : t(varios)}`;
   const ICONOS = {
     flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     atras: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
@@ -38,8 +75,47 @@
   // Un texto con párrafos (separados por una línea en blanco: "\n\n").
   const parrafos = (t, clase = 'ficha-texto') => String(t || '').split(/\n{2,}/).map((x) => `<p class="${clase}">${esc(x)}</p>`).join('');
 
+  function traducirPagina() {
+    document.documentElement.lang = idioma;
+    if (!INTERFAZ) { document.documentElement.classList.remove('trad-pendiente'); return; }
+    const P = INTERFAZ.pagina || {};
+    $$('[data-i18n]').forEach((el) => { if (P[el.dataset.i18n]) el.innerHTML = P[el.dataset.i18n]; });
+    [['i18nAria', 'aria-label'], ['i18nAlt', 'alt'], ['i18nPlaceholder', 'placeholder']].forEach(([dato, atributo]) => {
+      $$(`[data-${dato.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}]`).forEach((el) => { const v = P[el.dataset[dato]]; if (v) el.setAttribute(atributo, v); });
+    });
+    if (pagina === 'inicio') {
+      if (P.titulo) document.title = P.titulo;
+      if (P.descripcion) $('meta[name="description"]')?.setAttribute('content', P.descripcion);
+    }
+    document.documentElement.classList.remove('trad-pendiente');
+  }
+  // El botón ES · EN: guarda el idioma y vuelve a abrir la misma página en ese idioma.
+  const irAIdioma = (nuevo) => {
+    try { localStorage.setItem('alebri-idioma', nuevo); } catch (e) { /* sin almacenamiento */ }
+    const url = new URL(location.href);
+    url.searchParams.set('lang', nuevo);
+    // En la portada, si bajaste sin usar el menú, vuelve a la sección en la que estabas.
+    if (pagina === 'inicio' && !url.hash && scrollY > 200) {
+      const actual = $$('main section[id]').filter((s) => s.getBoundingClientRect().top <= innerHeight / 3).pop();
+      if (actual) url.hash = actual.id;
+    }
+    location.href = url.href;
+  };
+  // En inglés, cada enlace interno lleva ?lang=en al usarlo: así sigue en inglés aunque
+  // el navegador no deje guardar el idioma (Safari con las cookies bloqueadas).
+  if (idioma === 'en') {
+    ['click', 'auxclick', 'contextmenu'].forEach((tipo) => document.addEventListener(tipo, (e) => {
+      const enlace = e.target.closest?.('a[href^="proyecto.html"], a[href^="index.html"]');
+      if (!enlace) return;
+      const u = new URL(enlace.href);
+      u.searchParams.set('lang', 'en');
+      enlace.href = u.href;
+    }, true));
+  }
+
   /* ── Estructura común ── */
   function montarEstructura() {
+    traducirPagina();
     document.addEventListener('click', (e) => {
       if (e.target.closest('[data-cerrar]')) e.target.closest('dialog').close();
       if (e.target.tagName === 'DIALOG') e.target.close(); // toque en el fondo
@@ -57,14 +133,15 @@
     const enInicio = pagina === 'inicio';
     const ancla = (id) => (enInicio ? '' : 'index.html') + '#' + id;
     document.body.insertAdjacentHTML('afterbegin',
-      '<div class="aviso"><strong>Prototipo para Alejandra</strong> · Textos y cifras de ejemplo, sacados de tu Behance e Instagram. El contacto no envía nada.</div>'
+      `<div class="aviso"><strong>${t('Prototipo para Alejandra')}</strong> · ${t('El contacto todavía no envía nada.')}</div>`
       + `<header class="cabecera${enInicio ? ' cabecera--integrada' : ''}"><div class="caja">`
-      +   `<a class="logo" href="${enInicio ? '#' : 'index.html'}" aria-label="alebri, inicio"><img src="img/marca/firma-cc-negra.svg" alt="alejandra briceño ch · creative communication" width="81" height="46" /></a>`
+      +   `<a class="logo" href="${enInicio ? '#' : 'index.html'}" aria-label="${t('alebri, inicio')}"><img src="img/marca/firma-cc-negra.svg" alt="alejandra briceño ch · creative communication" width="81" height="46" /></a>`
       +   '<nav class="menu" id="menu">'
-      +     `<a href="${ancla('sobre-mi')}">Sobre mí</a><a href="${ancla('areas')}">Áreas</a><a href="${ancla('proyectos')}">Proyectos</a><a href="${ancla('experiencia')}">Experiencia</a><a class="menu-hablemos" href="${ancla('contacto')}">Hablemos</a>`
+      +     `<a href="${ancla('sobre-mi')}">${t('Sobre mí')}</a><a href="${ancla('areas')}">${t('Áreas')}</a><a href="${ancla('proyectos')}">${t('Proyectos')}</a><a href="${ancla('experiencia')}">${t('Experiencia')}</a><a class="menu-hablemos" href="${ancla('contacto')}">${t('Hablemos')}</a>`
       +   '</nav>'
-      +   `<a class="boton boton--acento boton--chico" href="${ancla('contacto')}">Hablemos</a>`
-      +   `<button class="menu-movil" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">${icono('menu')}</button>`
+      +   `<a class="boton boton--acento boton--chico" href="${ancla('contacto')}">${t('Hablemos')}</a>`
+      +   `<div class="idioma" role="group" aria-label="${t('Idioma')}">${['es', 'en'].map((x) => `<button type="button" data-idioma="${x}" aria-pressed="${x === idioma}" lang="${x}">${x.toUpperCase()}</button>`).join('')}</div>`
+      +   `<button class="menu-movil" type="button" aria-controls="menu" aria-expanded="false" aria-label="${t('Abrir menú')}">${icono('menu')}</button>`
       + '</div></header>');
     document.body.insertAdjacentHTML('beforeend',
       '<footer class="pie"><div class="caja">'
@@ -85,6 +162,10 @@
       mirar();
     }
     menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.classList.remove('abierto'); boton.setAttribute('aria-expanded', 'false'); } });
+    $('.idioma').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-idioma]');
+      if (b && b.dataset.idioma !== idioma) irAIdioma(b.dataset.idioma);
+    });
   }
 
   // Cada área tiene su color: elegirla pinta la web entera.
@@ -162,7 +243,7 @@
         + `<span class="area-cuenta">${plural(suyos.length, 'proyecto', 'proyectos')} ${icono('flecha')}</span></button>`;
     }).join('');
 
-    const etiquetas = [['todo', 'Todo'], ...Object.entries(D.areas).map(([id, a]) => [id, a.nombre])];
+    const etiquetas = [['todo', t('Todo')], ...Object.entries(D.areas).map(([id, a]) => [id, a.nombre])];
     function pintarFiltros() {
       $('#filtros').innerHTML = etiquetas.map(([id, nombre]) => `<button class="filtro c-${id}" type="button" data-filtro="${id}" aria-pressed="${filtro === id}">${nombre}</button>`).join('');
       // Cada área tiene sus divisiones (las "ventanitas"), con cuántos proyectos hay.
@@ -170,8 +251,8 @@
       sf.hidden = filtro === 'todo';
       if (filtro === 'todo') return;
       const delArea = visibles.filter((p) => esDe(p, filtro));
-      sf.setAttribute('aria-label', 'Filtrar ' + D.areas[filtro].nombre.toLowerCase());
-      sf.innerHTML = [['', 'Todo ' + D.areas[filtro].nombre.toLowerCase()], ...Object.entries(D.subareas[filtro])].map(([id, nombre]) => {
+      sf.setAttribute('aria-label', t('Filtrar {x}', { x: D.areas[filtro].nombre.toLowerCase() }));
+      sf.innerHTML = [['', t('Todo {x}', { x: D.areas[filtro].nombre.toLowerCase() })], ...Object.entries(D.subareas[filtro])].map(([id, nombre]) => {
         const n = id ? delArea.filter((p) => subsDe(p).includes(id)).length : delArea.length;
         return `<button class="filtro c-${filtro}${n ? '' : ' filtro--vacio'}" type="button" data-sub="${id}" aria-pressed="${(sub || '') === id}">${nombre} <small>${n}</small></button>`;
       }).join('');
@@ -182,7 +263,7 @@
       if (p.privado) clases.push('proyecto--privado');
       else if (!p.portada) clases.push('proyecto--pendiente');
       let media;
-      if (p.privado) media = `<span class="candado">${icono('candado')}</span><span class="marca-colab">${esc(p.titulo)}</span><span class="pendiente">Proyecto privado · con clave</span>`;
+      if (p.privado) media = `<span class="candado">${icono('candado')}</span><span class="marca-colab">${esc(p.titulo)}</span><span class="pendiente">${t('Proyecto privado · con clave')}</span>`;
       // "encuadre" centra lo importante de una portada vertical (11 dic: the 1, Golden…).
       else if (p.portada) media = `<img src="${img(p.portada)}" alt="" loading="lazy"${p.encuadre ? ` style="object-position:${p.encuadre}"` : ''} />`;
       else media = `<span class="marca-colab">${esc(p.titulo)}</span><span class="pendiente">${esc(p.pendiente || p.marca)}</span>`;
@@ -194,15 +275,15 @@
     }
     // 13 dic: en orden alfabético, por el nombre que se ve en la tarjeta.
     const nombreTarjeta = (p) => p.tituloCorto || p.titulo;
-    const ordenar = (lista) => [...lista].sort((a, b) => nombreTarjeta(a).localeCompare(nombreTarjeta(b), 'es', { sensitivity: 'base' }));
+    const ordenar = (lista) => [...lista].sort((a, b) => nombreTarjeta(a).localeCompare(nombreTarjeta(b), idioma, { sensitivity: 'base' }));
     function pintarProyectos() {
       const lista = ordenar(visibles.filter((p) => (filtro === 'todo' || esDe(p, filtro)) && (!sub || subsDe(p).includes(sub))));
       const nombreSub = sub ? ' · ' + D.subareas[filtro][sub] : '';
       $('#lista-proyectos').innerHTML = lista.length
         ? lista.map((p, i) => tarjeta(p, i)).join('')
-        : `<p class="proyectos-vacio">Todavía no hay proyectos en ${esc(D.subareas[filtro][sub])}. Se suman cuando me pases el material.</p>`;
+        : `<p class="proyectos-vacio">${t('Todavía no hay proyectos en {x}. Se suman cuando me pases el material.', { x: esc(D.subareas[filtro][sub]) })}</p>`;
       $('#titulo-proyectos').innerHTML = filtro === 'todo'
-        ? 'Todo lo que he hecho, <em>por áreas.</em>'
+        ? t('Todo lo que he hecho, <em>por áreas.</em>')
         : `${D.areas[filtro].nombre}${esc(nombreSub)}: <em>${plural(lista.length, 'proyecto', 'proyectos')}.</em>`;
     }
     function elegir(id, irAProyectos) {
@@ -237,7 +318,7 @@
     // con movimiento reducido; los puntitos de abajo también las cambian.
     const fotosPremios = D.fotosPremios || [];
     $('#premios-foto').innerHTML = fotosPremios.map((f, i) => `<img src="${img(f.img)}" alt="${esc(f.texto)}" loading="lazy"${i ? '' : ' class="activa"'} />`).join('')
-      + (fotosPremios.length > 1 ? `<div class="premios-puntos">${fotosPremios.map((f, i) => `<button type="button" data-foto-premio="${i}" aria-label="Foto ${i + 1}" aria-pressed="${i === 0}"></button>`).join('')}</div>` : '');
+      + (fotosPremios.length > 1 ? `<div class="premios-puntos">${fotosPremios.map((f, i) => `<button type="button" data-foto-premio="${i}" aria-label="${t('Foto {n}', { n: i + 1 })}" aria-pressed="${i === 0}"></button>`).join('')}</div>` : '');
     let fotoPremio = 0;
     const verFotoPremio = (i) => {
       fotoPremio = (i + fotosPremios.length) % fotosPremios.length;
@@ -257,7 +338,7 @@
     // Reconocimientos: el premio grande y abajo, en gris, dónde.
     const premioAdentro = (p) => `<span class="premio-icono">${icono('premio')}</span><div><strong>${esc(p.titulo)}</strong><span>${esc(p.lugar)}</span></div>`;
     $('#lista-premios').innerHTML = D.premios.map((p, i) => (p.abre
-      ? `<li class="premio premio--abre c-${p.area}" data-revelar style="--i:${i}"><button type="button" data-premio="${i}" aria-haspopup="dialog">${premioAdentro(p)}<span class="premio-ver">Ver ${icono('externo')}</span></button></li>`
+      ? `<li class="premio premio--abre c-${p.area}" data-revelar style="--i:${i}"><button type="button" data-premio="${i}" aria-haspopup="dialog">${premioAdentro(p)}<span class="premio-ver">${t('Ver')} ${icono('externo')}</span></button></li>`
       : `<li class="premio c-${p.area}" data-revelar style="--i:${i}">${premioAdentro(p)}</li>`)).join('');
     // El pop-up: sus imágenes en grande, o la ficha del proyecto en pequeño con
     // "Ver proyecto completo" debajo.
@@ -272,11 +353,11 @@
       const [idProyecto, boton] = (a.proyecto || '').split('#');
       const enlace = a.proyecto ? `proyecto.html?p=${idProyecto}${boton ? '#' + boton : ''}` : '';
       d.setAttribute('aria-label', premio.titulo);
-      d.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button>`
+      d.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="${t('Cerrar')}">${icono('cerrar')}</button>`
         + `<div class="modal-premio-cabeza"><strong>${esc(premio.titulo)}</strong><span>${esc(premio.lugar)}</span></div>`
         + (a.imagenes ? `<div class="modal-premio-imagenes">${a.imagenes.map((ruta) => `<img src="${img(ruta)}" alt="${esc(premio.titulo)}" />`).join('')}</div>` : '')
-        + (a.proyecto ? `<iframe class="modal-premio-previa" src="proyecto.html?p=${idProyecto}&previa=1${boton ? '#' + boton : ''}" title="Vista previa: ${esc(premio.titulo)}"></iframe>`
-          + `<a class="boton boton--acento" href="${enlace}">Ver proyecto completo ${icono('flecha')}</a>` : '');
+        + (a.proyecto ? `<iframe class="modal-premio-previa" src="proyecto.html?p=${idProyecto}&previa=1${idioma === 'en' ? '&lang=en' : ''}${boton ? '#' + boton : ''}" title="${t('Vista previa: {x}', { x: esc(premio.titulo) })}"></iframe>`
+          + `<a class="boton boton--acento" href="${enlace}">${t('Ver proyecto completo')} ${icono('flecha')}</a>` : '');
       d.showModal();
     };
     document.addEventListener('click', (e) => {
@@ -306,6 +387,8 @@
     const palabra = el.dataset.palabra || el.textContent.trim();
     el.dataset.palabra = palabra;
     el.innerHTML = [...palabra].map((letra, i) => {
+      // Las letras con descendente (la g de design) no ruedan: la ventana les cortaría la cola.
+      if (/[gjpqy]/.test(letra)) return `<span class="letra-sola" style="--d:${demora + i * 45}ms;--dur:${duracion}ms">${letra}</span>`;
       const tira = Array.from({ length: vueltas }, () => LETRAS[(Math.random() * LETRAS.length) | 0]).concat(letra);
       return `<span class="letra"><span class="letra-final">${letra}</span>`
         + `<span class="tira" style="--n:${vueltas};--d:${demora + i * 45}ms;--dur:${duracion}ms">${tira.map((x) => `<span>${x}</span>`).join('')}</span></span>`;
@@ -313,11 +396,11 @@
   }
 
   function iniciarPortada(filtroActual) {
-    const P = D.portada;
+    const P = idioma === 'en' && D.portada.videoEn ? { ...D.portada, video: D.portada.videoEn, poster: D.portada.posterEn || D.portada.poster } : D.portada;
     const escenario = $('#escenario');
     const lienzo = $('#lienzo');
     const AREAS = ['diseno', 'animacion', 'cine', 'contenido'];
-    const NOMBRES = { diseno: 'diseño', animacion: 'animación', cine: 'cine', contenido: 'contenido' };
+    const NOMBRES = Object.fromEntries(AREAS.map((a) => [a, D.areas[a].nombre.toLowerCase()]));
     // Misma media query que en estilos.css: pantallas angostas usan la versión vertical.
     const angosta = matchMedia('(max-aspect-ratio: 3/4)');
 
@@ -448,7 +531,8 @@
   /* ── Contacto (no envía nada: muestra el correo que llegaría) ── */
   function iniciarContacto() {
     const form = $('#form-contacto');
-    const opciones = [['identidad', 'Identidad visual', 'diseno'], ['redes', 'Redes sociales', 'diseno'], ['ilustracion', 'Ilustración', 'diseno'], ['animacion', 'Animación', 'animacion'], ['cine', 'Cine', 'cine'], ['contenido', 'Colaboración de contenido', 'contenido'], ['descubrir', 'Todavía no lo sé, pero vamos a descubrirlo', 'todo']];
+    const opciones = [['identidad', 'Identidad visual', 'diseno'], ['redes', 'Redes sociales', 'diseno'], ['ilustracion', 'Ilustración', 'diseno'], ['animacion', 'Animación', 'animacion'], ['cine', 'Cine', 'cine'], ['contenido', 'Colaboración de contenido', 'contenido'], ['descubrir', 'Todavía no lo sé, pero vamos a descubrirlo', 'todo']]
+      .map(([id, nombre, area]) => [id, t(nombre), area]);
     const elegidas = new Set();
     const pintar = () => {
       $('#chips-contacto').innerHTML = opciones.map(([id, nombre, area]) => `<button class="chip c-${area}" type="button" data-tipo="${id}" aria-pressed="${elegidas.has(id)}">${nombre}</button>`).join('');
@@ -479,15 +563,15 @@
       const tipos = opciones.filter(([id]) => elegidas.has(id)).map(([, nombre]) => nombre).join(', ');
       let modal = $('#modal-correo');
       if (!modal) { document.body.insertAdjacentHTML('beforeend', '<dialog class="modal" id="modal-correo"></dialog>'); modal = $('#modal-correo'); }
-      modal.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button>`
-        + '<div class="modal-cuerpo"><h3>Así te llegaría el mensaje</h3><p>En la web real, esto entra a tu correo con tu dominio:</p>'
+      modal.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="${t('Cerrar')}">${icono('cerrar')}</button>`
+        + `<div class="modal-cuerpo"><h3>${t('Así te llegaría el mensaje')}</h3><p>${t('En la web real, esto entra a tu correo con tu dominio:')}</p>`
         + '<div class="correo"><dl>'
-        + '<dt>Para</dt><dd>hola@byalebri.com</dd>'
-        + `<dt>De</dt><dd>${esc(v('nombre'))} · ${esc(v('correo'))}</dd>`
-        + `<dt>Asunto</dt><dd>Nuevo proyecto: ${esc(tipos)}</dd>`
+        + `<dt>${t('Para')}</dt><dd>hola@byalebri.com</dd>`
+        + `<dt>${t('De')}</dt><dd>${esc(v('nombre'))} · ${esc(v('correo'))}</dd>`
+        + `<dt>${t('Asunto')}</dt><dd>${t('Nuevo proyecto: {x}', { x: esc(tipos) })}</dd>`
         + `</dl><pre>${esc(v('mensaje'))}</pre></div>`
-        + '<p class="nota">Prototipo: no se envió nada.</p>'
-        + '<button class="boton boton--acento" type="button" data-cerrar>Entendido</button></div>';
+        + `<p class="nota">${t('Prototipo: no se envió nada.')}</p>`
+        + `<button class="boton boton--acento" type="button" data-cerrar>${t('Entendido')}</button></div>`;
       modal.showModal();
     });
     pintar();
@@ -528,12 +612,12 @@
         const poster = ruta.replace(/\.mp4$/, '.webp');
         const [w, h] = medidas[poster] || [1080, 1350];
         return `<video src="video/${ruta}" poster="${img('proyectos/' + poster)}" width="${w}" height="${h}" muted loop playsinline preload="none" data-auto`
-          + `${enVisor ? ' controls' : ''} aria-label="${esc(p.titulo)}, video ${i + 1}"></video>`;
+          + `${enVisor ? ' controls' : ''} aria-label="${t('{x}, video {n}', { x: esc(p.titulo), n: i + 1 })}"></video>`;
       }
       const [w, h] = medidas[ruta] || [1400, 788];
-      return `<img src="${img('proyectos/' + ruta)}" width="${w}" height="${h}" alt="${esc(p.titulo)}, imagen ${i + 1}"${perezosa ? ' loading="lazy"' : ''} />`;
+      return `<img src="${img('proyectos/' + ruta)}" width="${w}" height="${h}" alt="${t('{x}, imagen {n}', { x: esc(p.titulo), n: i + 1 })}"${perezosa ? ' loading="lazy"' : ''} />`;
     };
-    const ampliable = (k, i, perezosa = true) => `<button class="ampliar${esVideo(grupos[k][i]) ? ' ampliar--video' : ''}" type="button" data-visor="${k}" data-i="${i}" aria-label="Ver ${esVideo(grupos[k][i]) ? 'el video' : 'la imagen'} ${i + 1} en grande">`
+    const ampliable = (k, i, perezosa = true) => `<button class="ampliar${esVideo(grupos[k][i]) ? ' ampliar--video' : ''}" type="button" data-visor="${k}" data-i="${i}" aria-label="${t(esVideo(grupos[k][i]) ? 'Ver el video {n} en grande' : 'Ver la imagen {n} en grande', { n: i + 1 })}">`
       + `${lamina(grupos[k][i], i, perezosa)}${esVideo(grupos[k][i]) ? `<i class="ampliar-play" aria-hidden="true">${icono('play')}</i>` : ''}</button>`;
     // Los videos de los posts corren solo mientras están a la vista (un botón
     // cerrado o un carrusel corrido no gastan datos).
@@ -549,7 +633,7 @@
       const n = indices.length;
       if (n <= 0) return '';
       return `<div class="carrusel${n === 1 && !clase ? ' carrusel--uno' : ''}${clase ? ' ' + clase : ''}"><div class="carrusel-pista">${indices.map((j) => ampliable(k, j)).join('')}</div>`
-        + (n > 1 ? `<button class="carrusel-boton carrusel-boton--atras" type="button" data-mover="-1" aria-label="Anteriores">${icono('atras')}</button><button class="carrusel-boton" type="button" data-mover="1" aria-label="Siguientes">${icono('flecha')}</button>` : '')
+        + (n > 1 ? `<button class="carrusel-boton carrusel-boton--atras" type="button" data-mover="-1" aria-label="${t('Anteriores')}">${icono('atras')}</button><button class="carrusel-boton" type="button" data-mover="1" aria-label="${t('Siguientes')}">${icono('flecha')}</button>` : '')
         + '</div>';
     };
     const desdeHasta = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, j) => a + j);
@@ -558,7 +642,7 @@
     const posts = (lista, extra = '') => `<div class="posts">${lista.map((x) => `<button class="post" type="button" data-ig="${x.id}" data-titulo="${esc(x.texto)}">`
       + `<img src="${img('ig/' + x.id + '.webp')}" alt="" loading="lazy" /><span>${esc(x.texto)}</span></button>`).join('')}${extra}</div>`;
     // Un post de Instagram ya abierto, con su propio play (el proceso de la UMA y de Hidden Moves).
-    const embedIg = (id, titulo) => `<div class="reproductor reproductor--ig"><iframe src="https://www.instagram.com/p/${id}/embed/" title="${esc(titulo)} en Instagram" loading="lazy" allowfullscreen></iframe></div>`;
+    const embedIg = (id, titulo) => `<div class="reproductor reproductor--ig"><iframe src="https://www.instagram.com/p/${id}/embed/" title="${t('{x} en Instagram', { x: esc(titulo) })}" loading="lazy" allowfullscreen></iframe></div>`;
     const pendiente = (titulo, texto) => `<div class="bloque-pendiente"><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></div>`;
 
     // "youtube-lista" (11 dic, Quemadito): la lista de videos largos de un canal.
@@ -569,7 +653,7 @@
       behance: `https://www-ccv.adobe.io/v1/player/ccv/${v.id}/embed?api_key=behance1&bgcolor=%23191919&autoplay=true`,
       instagram: `https://www.instagram.com/p/${v.id}/embed/`,
     }[v.tipo]);
-    const portadaVideo = () => `<button class="reproductor-portada" type="button" data-reproducir aria-label="Reproducir el video"><img src="${img(videos[0].poster || p.portada)}" alt="" />`
+    const portadaVideo = () => `<button class="reproductor-portada" type="button" data-reproducir aria-label="${t('Reproducir el video')}"><img src="${img(videos[0].poster || p.portada)}" alt="" />`
       + `<span class="boton-play">${icono('play')}</span>${videos[0].titulo ? `<span class="reproductor-etiqueta">${esc(videos[0].titulo)}</span>` : ''}</button>`;
     const reproducir = () => {
       $('#reproductor').innerHTML = `<iframe src="${urlVideo(videos[actual])}" title="${esc(p.titulo)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
@@ -590,24 +674,24 @@
         return `<div class="reproductor" id="reproductor"><iframe src="${urlVideo(videos[0])}&mute=1" title="${esc(videos[0].titulo || p.titulo)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>`;
       }
       if (videos[0].tipo === 'instagram') {
-        return `<div class="reproductor reproductor--ig"><iframe src="${urlVideo(videos[0])}" title="${esc(p.titulo)} en Instagram" loading="lazy" allowfullscreen></iframe></div>`;
+        return `<div class="reproductor reproductor--ig"><iframe src="${urlVideo(videos[0])}" title="${t('{x} en Instagram', { x: esc(p.titulo) })}" loading="lazy" allowfullscreen></iframe></div>`;
       }
       return `<div class="reproductor" id="reproductor">${portadaVideo()}</div>`
-        + (videos.length > 1 ? `<div class="mas-videos" role="group" aria-label="Videos del proyecto">${videos.map((v, k) => `<button type="button" data-video="${k}" aria-pressed="${k === 0}">${k === 0 ? 'Video principal' : 'Video ' + (k + 1)}</button>`).join('')}</div>` : '');
+        + (videos.length > 1 ? `<div class="mas-videos" role="group" aria-label="${t('Videos del proyecto')}">${videos.map((v, k) => `<button type="button" data-video="${k}" aria-pressed="${k === 0}">${k === 0 ? t('Video principal') : t('Video {n}', { n: k + 1 })}</button>`).join('')}</div>` : '');
     };
 
     const enlaces = [...(p.enlaces || [])];
-    if (p.linkedin) enlaces.push({ texto: 'Ver en LinkedIn', url: p.linkedin });
-    const datos = (conPendiente = true, tituloEnlaces = 'Enlaces') => (p.herramientas ? `<div><h3>Herramientas</h3><div class="chips-herramientas">${p.herramientas.map((h) => `<span>${esc(h)}</span>`).join('')}</div></div>` : '')
+    if (p.linkedin) enlaces.push({ texto: t('Ver en LinkedIn'), url: p.linkedin });
+    const datos = (conPendiente = true, tituloEnlaces = t('Enlaces')) => (p.herramientas ? `<div><h3>${t('Herramientas')}</h3><div class="chips-herramientas">${p.herramientas.map((h) => `<span>${esc(h)}</span>`).join('')}</div></div>` : '')
       + (enlaces.length ? `<div><h3>${tituloEnlaces}</h3><ul>${enlaces.map((e) => (e.url ? `<li><a href="${e.url}" target="_blank" rel="noopener">${esc(e.texto)} ${icono('externo')}</a></li>` : `<li class="sin-enlace">${esc(e.texto)}</li>`)).join('')}</ul></div>` : '')
-      + (conPendiente && p.pendiente ? `<div><h3>Pendiente</h3><p>${esc(p.pendiente)}</p></div>` : '');
+      + (conPendiente && p.pendiente ? `<div><h3>${t('Pendiente')}</h3><p>${esc(p.pendiente)}</p></div>` : '');
     const procesoLista = () => (p.proceso ? `<ol class="proceso">${p.proceso.map((x) => (typeof x === 'string' ? `<li>${esc(x)}</li>`
       : `<li><a href="proyecto.html?p=${x.proyecto}">${esc(x.texto)} ${icono('flecha')}</a></li>`)).join('')}</ol>` : '');
     const etiquetas = (previa ? '' : `<a class="volver" href="index.html#${p.area}">${icono('atras')} ${D.areas[p.area].nombre}</a>`)
       + `<div class="ficha-etiquetas">${areasDe(p).map((a) => `<span class="area-chip c-${a}">${D.areas[a].nombre}</span>`).join('')}${p.premio ? `<span class="premio-chip">★ ${esc(p.premio)}</span>` : ''}${p.estreno ? `<span class="premio-chip premio-chip--estreno">${esc(p.estreno)}</span>` : ''}</div>`;
     const meta = `<p class="ficha-meta">${esc(p.tipo)}${p.anio ? ' · ' + p.anio : ''}${p.detalle ? `<span class="ficha-detalle">${esc(p.detalle)}</span>` : ''}</p>`;
     const cabeza = `<section class="ficha-cabeza">${etiquetas}<h1>${esc(p.titulo)}</h1>${meta}</section>`;
-    const sigue = previa ? '' : `<div class="caja"><a class="siguiente c-${siguiente.area}" href="proyecto.html?p=${siguiente.id}"><div><small>Siguiente · ${D.areas[siguiente.area].nombre}</small><strong>${esc(siguiente.tituloCorto || siguiente.titulo)}</strong></div>${icono('flecha')}</a></div>`;
+    const sigue = previa ? '' : `<div class="caja"><a class="siguiente c-${siguiente.area}" href="proyecto.html?p=${siguiente.id}"><div><small>${t('Siguiente · {x}', { x: D.areas[siguiente.area].nombre })}</small><strong>${esc(siguiente.tituloCorto || siguiente.titulo)}</strong></div>${icono('flecha')}</a></div>`;
 
     /* Plantillas */
     // Clásica: video arriba, texto al lado de sus datos y sus láminas pegadas,
@@ -619,11 +703,11 @@
       } else if (p.vertical && p.portada && !p.video) {
         media = `<div class="caja"><div class="vertical-img"><img src="${img(p.portada)}" alt="${esc(p.titulo)}" /></div></div>`;
       } else if (!p.portada && p.pendiente) {
-        media = `<div class="caja"><div class="ficha-pendiente"><strong>Aquí va ${p.privado ? 'el material' : 'el video'} de ${esc(p.titulo)}</strong><span>Me lo pasas por Drive y queda en esta página.</span></div></div>`;
+        media = `<div class="caja"><div class="ficha-pendiente"><strong>${t(p.privado ? 'Aquí va el material de {x}' : 'Aquí va el video de {x}', { x: esc(p.titulo) })}</strong><span>${t('Me lo pasas por Drive y queda en esta página.')}</span></div></div>`;
       }
       return `<div class="caja">${cabeza}${reproductor()}`
         + '<div class="ficha-grilla">'
-        +   `<div>${parrafos(p.texto)}${procesoLista()}${p.ig ? `<h3 class="titulo-chico">En Instagram</h3>${posts(p.ig)}` : ''}</div>`
+        +   `<div>${parrafos(p.texto)}${procesoLista()}${p.ig ? `<h3 class="titulo-chico">${t('En Instagram')}</h3>${posts(p.ig)}` : ''}</div>`
         +   `<aside class="ficha-lado">${datos()}</aside>`
         + '</div></div>' + media;
     }
@@ -633,9 +717,8 @@
     // la etiqueta del área, una pestaña por cada trabajo para esa marca (identidad
     // visual, redes sociales, impresos y BTL…); la elegida va del color del área y
     // las otras solo delineadas, para no tener que bajar a buscarlas.
-    const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const pestanasDe = () => (p.pestanas || [
-      { titulo: p.pestana || 'Identidad visual', imagenes: p.imagenes },
+      { id: 'identidad-visual', titulo: p.pestana || (idioma === 'en' ? 'Visual Identity' : 'Identidad visual'), imagenes: p.imagenes },
       ...(p.secciones || []),
     ]).map((t) => ({ ...t, id: t.id || slug(t.titulo) }));
     function identidad() {
@@ -647,7 +730,7 @@
       // cuadrícula o, si todavía no hay material, el aviso de "por agregar".
       const material = (x) => (x.posts ? carrusel(grupo(x.posts, true), 0, 'carrusel--posts') : '')
         + (x.imagenes ? (() => { const k = grupo(x.imagenes); return `<div class="identidad-grilla">${x.imagenes.map((_, j) => ampliable(k, j)).join('')}</div>`; })() : '')
-        + (x.pendiente && !x.posts && !x.imagenes ? pendiente('Por agregar', x.pendiente) : '');
+        + (x.pendiente && !x.posts && !x.imagenes ? pendiente(t('Por agregar'), x.pendiente) : '');
       const panel = (t, i) => {
         let cuerpo = t.subtitulo ? `<p class="panel-subtitulo">${esc(t.subtitulo)}</p>` : '';
         cuerpo += t.reproductor ? reproductor() : t.video ? videoArchivo(t.video) : '';
@@ -680,7 +763,7 @@
         }
         // 23 dic (Impresos y BTL de la UMA): cada diseño al lado de su foto ya impreso.
         if (t.pares) {
-          cuerpo += `<div class="pares"><div class="pares-cabeza"><span>Digital</span><span>Impreso</span></div>`
+          cuerpo += `<div class="pares"><div class="pares-cabeza"><span>${tx('Digital')}</span><span>${tx('Impreso')}</span></div>`
             + t.pares.map((par) => {
               const k = grupo([...par.digital, ...par.impreso], true);
               const n = par.digital.length;
@@ -692,8 +775,8 @@
         // la pieza al lado de su proceso.
         if (t.piezas) cuerpo += `<div class="carpeta-grilla" style="--cols:3">${t.piezas.map(pieza).join('')}</div>`;
         if (t.paginas) {
-          cuerpo += `<div class="paginas-proceso"><div><h3 class="carpeta-titulo">${esc(t.tituloPaginas || 'La pieza')}</h3>${carrusel(grupo(t.paginas), 0, 'carrusel--paginas')}</div>`
-            + (t.igAbierto ? `<div><h3 class="carpeta-titulo">Proceso</h3>${embedIg(t.igAbierto, t.titulo)}</div>` : '') + '</div>';
+          cuerpo += `<div class="paginas-proceso"><div><h3 class="carpeta-titulo">${esc(t.tituloPaginas || tx('La pieza'))}</h3>${carrusel(grupo(t.paginas), 0, 'carrusel--paginas')}</div>`
+            + (t.igAbierto ? `<div><h3 class="carpeta-titulo">${tx('Proceso')}</h3>${embedIg(t.igAbierto, t.titulo)}</div>` : '') + '</div>';
         }
         if (t.imagenes) {
           const k = grupo(t.imagenes);
@@ -712,7 +795,7 @@
         // encima del otro, que se abren juntos en el visor.
         if (t.posts) {
           const k = grupo(t.posts, true);
-          cuerpo += t.tituloPosts === false ? '' : `<h3 class="titulo-chico">${esc(t.tituloPosts || 'Publicaciones')}</h3>`;
+          cuerpo += t.tituloPosts === false ? '' : `<h3 class="titulo-chico">${esc(t.tituloPosts || tx('Publicaciones'))}</h3>`;
           if (t.filas === 2) {
             const mitad = Math.ceil(t.posts.length / 2);
             cuerpo += carruselDe(k, desdeHasta(0, mitad), 'carrusel--posts carrusel--fila') + carruselDe(k, desdeHasta(mitad, t.posts.length), 'carrusel--posts carrusel--fila');
@@ -723,16 +806,16 @@
         if (t.enlaces) cuerpo += `<ul class="enlaces-pestana">${t.enlaces.map((e) => `<li><a href="${e.url}" target="_blank" rel="noopener">${esc(e.texto)} ${icono('externo')}</a></li>`).join('')}</ul>`;
         // "videos": clips del proceso (las pruebas de animación de Raíces y El
         // Barril), de dos en dos; al tocarlos se abren en grande.
-        if (t.videos) cuerpo += `<h3 class="titulo-chico">${esc(t.tituloVideos || 'En video')}</h3>`
+        if (t.videos) cuerpo += `<h3 class="titulo-chico">${esc(t.tituloVideos || tx('En video'))}</h3>`
           + `<div class="carpeta-grilla carpeta-grilla--horizontal" style="--cols:2">${t.videos.map(pieza).join('')}</div>`;
-        if (t.pendiente || !cuerpo || (t.subtitulo && cuerpo === `<p class="panel-subtitulo">${esc(t.subtitulo)}</p>`)) cuerpo += pendiente('Por agregar', t.pendiente || 'Material por agregar');
+        if (t.pendiente || !cuerpo || (t.subtitulo && cuerpo === `<p class="panel-subtitulo">${esc(t.subtitulo)}</p>`)) cuerpo += pendiente(tx('Por agregar'), t.pendiente || tx('Material por agregar'));
         return `<div class="panel-pestana" role="tabpanel" id="panel-${t.id}" aria-labelledby="pestana-${t.id}" tabindex="0"${i === elegida ? '' : ' hidden'}>${cuerpo}</div>`;
       };
       const conTexto = pestanas.filter((t) => t.texto);
       const textoInicial = location.hash && conTexto.find((t) => '#' + t.id === location.hash);
       const textos = `<div data-texto-general${textoInicial ? ' hidden' : ''}>${parrafos(p.textoAbierto || p.texto)}</div>`
         + conTexto.map((t) => `<div class="texto-pestana" data-texto-de="${t.id}"${t === textoInicial ? '' : ' hidden'}>${t.tituloTexto ? `<h2 class="texto-pestana-titulo">${esc(t.tituloTexto)}</h2>` : ''}${parrafos(t.texto)}</div>`).join('');
-      const logos = p.logos ? `<ul class="colab-logos" aria-label="Marcas">${p.logos.map((id) => {
+      const logos = p.logos ? `<ul class="colab-logos" aria-label="${tx('Marcas')}">${p.logos.map((id) => {
         const m = D.marcas.find((x) => x.id === id) || { id, nombre: id };
         const t = pestanas.find((x) => x.logo === id);
         return `<li><button type="button"${t ? ` data-pestana-logo="${t.id}"` : ''} style="--logo:url('${new URL(img('marcas/' + id + '.png'), location.href).href}')" aria-label="${esc(m.nombre)}"><span></span></button></li>`;
@@ -741,7 +824,7 @@
         + `<div class="identidad-texto">${etiquetas}<h1>${esc(p.titulo)}</h1>${meta}`
         +   `${textos}${logos}${procesoLista()}<div class="identidad-datos">${datos()}</div></div>`
         + '<div class="identidad-media">'
-        +   `<div class="pestanas${conTexto.length && !textoInicial ? ' pestanas--sin-elegir' : ''}" role="tablist" aria-label="Lo que hice para ${esc(p.tituloCorto || p.titulo)}">${pestanas.map((t, i) => `<button class="pestana" type="button" role="tab" id="pestana-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === elegida}" tabindex="${i === elegida ? 0 : -1}" data-pestana="${t.id}">${t.icono ? icono(t.icono) : ''}${esc(t.titulo)}</button>`).join('')}</div>`
+        +   `<div class="pestanas${conTexto.length && !textoInicial ? ' pestanas--sin-elegir' : ''}" role="tablist" aria-label="${tx('Lo que hice para {x}', { x: esc(p.tituloCorto || p.titulo) })}">${pestanas.map((t, i) => `<button class="pestana" type="button" role="tab" id="pestana-${t.id}" aria-controls="panel-${t.id}" aria-selected="${i === elegida}" tabindex="${i === elegida ? 0 : -1}" data-pestana="${t.id}">${t.icono ? icono(t.icono) : ''}${esc(t.titulo)}</button>`).join('')}</div>`
         +   pestanas.map(panel).join('')
         + '</div></div></div>';
     }
@@ -792,18 +875,18 @@
       let video = reproductor();
       // 13 dic (Ilustración con la UMA): sus páginas en grande, de a una, para pasarlas.
       // 14 dic: con su etiqueta arriba, a la misma altura que la del proceso.
-      if (!video && p.paginas) video = `<h2 class="carpeta-titulo">${esc(p.tituloPaginas || 'La ilustración')}</h2>` + carrusel(grupo(p.paginas), 0, 'carrusel--paginas');
+      if (!video && p.paginas) video = `<h2 class="carpeta-titulo">${esc(p.tituloPaginas || t('La ilustración'))}</h2>` + carrusel(grupo(p.paginas), 0, 'carrusel--paginas');
       if (!video) {
         video = p.portada
           ? `<div class="lado-portada${p.vertical ? ' lado-portada--vertical' : ''}"><img src="${img(p.portada)}" alt="${esc(p.titulo)}" />${p.pendienteVideo ? `<span class="pendiente">${esc(p.pendienteVideo)}</span>` : ''}</div>`
-          : `<div class="ficha-pendiente ficha-pendiente--lado"><strong>${esc(p.pendienteVideo || 'Aquí va el video')}</strong><span>Me lo pasas por Drive y queda en esta página.</span></div>`;
+          : `<div class="ficha-pendiente ficha-pendiente--lado"><strong>${esc(p.pendienteVideo || t('Aquí va el video'))}</strong><span>${t('Me lo pasas por Drive y queda en esta página.')}</span></div>`;
       }
       const k = p.imagenes ? grupo(p.imagenes) : null;
       const laminas = k ? `<div class="lado-laminas">${grupos[k].map((_, i) => ampliable(k, i)).join('')}</div>` : '';
-      const publicaciones = p.ig ? posts(p.ig, p.masPendiente ? `<div class="post post--pendiente"><span>${esc(p.masPendiente)}</span><small>Por agregar</small></div>` : '') : '';
+      const publicaciones = p.ig ? posts(p.ig, p.masPendiente ? `<div class="post post--pendiente"><span>${esc(p.masPendiente)}</span><small>${t('Por agregar')}</small></div>` : '') : '';
       let fotos = '';
       if (p.fotos) {
-        const cuerpo = p.fotos.imagenes ? carrusel(grupo(p.fotos.imagenes)) : pendiente('Por agregar', p.fotos.pendiente);
+        const cuerpo = p.fotos.imagenes ? carrusel(grupo(p.fotos.imagenes)) : pendiente(t('Por agregar'), p.fotos.pendiente);
         fotos = `<section class="seccion-marca"><h2 class="titulo-chico">${esc(p.fotos.titulo)}</h2>${cuerpo}</section>`;
       }
       // "igLado": un post de Instagram al lado, ya abierto (el proceso de la UMA).
@@ -852,9 +935,9 @@
         + `<div class="carpeta-grilla${b.forma === 'horizontal' ? ' carpeta-grilla--horizontal' : ''}" style="--cols:${columnas(b)}">${b.items.map(pieza).join('')}</div></section>`).join('');
       // 23 dic (Quemadito): sus secciones en botones, como en LCP, para no tener que bajar.
       const enBotones = () => {
-        const ids = p.bloques.map((b) => slug(b.titulo));
+        const ids = p.bloques.map((b) => b.id || slug(b.titulo));
         const elegido = Math.max(0, ids.findIndex((x) => '#' + x === location.hash));
-        return `<div class="pestanas" role="tablist" aria-label="Secciones de ${esc(p.tituloCorto || p.titulo)}">${p.bloques.map((b, i) => `<button class="pestana" type="button" role="tab" id="pestana-${ids[i]}" aria-controls="panel-${ids[i]}" aria-selected="${i === elegido}" tabindex="${i === elegido ? 0 : -1}" data-pestana="${ids[i]}">${esc(b.titulo)}</button>`).join('')}</div>`
+        return `<div class="pestanas" role="tablist" aria-label="${t('Secciones de {x}', { x: esc(p.tituloCorto || p.titulo) })}">${p.bloques.map((b, i) => `<button class="pestana" type="button" role="tab" id="pestana-${ids[i]}" aria-controls="panel-${ids[i]}" aria-selected="${i === elegido}" tabindex="${i === elegido ? 0 : -1}" data-pestana="${ids[i]}">${esc(b.titulo)}</button>`).join('')}</div>`
           + p.bloques.map((b, i) => `<div class="panel-pestana" role="tabpanel" id="panel-${ids[i]}" aria-labelledby="pestana-${ids[i]}" tabindex="0"${i === elegido ? '' : ' hidden'}><div class="carpeta-grilla" style="--cols:4">${b.items.map(pieza).join('')}</div></div>`).join('');
       };
       if (p.video) {
@@ -870,7 +953,7 @@
       return '<div class="caja">'
         + `<section class="ficha-cabeza ficha-cabeza--carpeta">${etiquetas}`
         + `<div class="carpeta-cabeza--enlaces"><h1>${esc(p.titulo)}</h1>`
-        + `<div class="identidad-datos carpeta-enlaces">${datos(false, 'Ver más contenido')}</div><div class="carpeta-texto">${parrafos(p.texto)}</div></div></section>`
+        + `<div class="identidad-datos carpeta-enlaces">${datos(false, t('Ver más contenido'))}</div><div class="carpeta-texto">${parrafos(p.texto)}</div></div></section>`
         + `<div class="carpeta-bloques">${bloques}</div></div>`;
     }
 
@@ -884,13 +967,13 @@
       const paneles = p.marcas.map((m, i) => {
         const ver = m.ver ? D.proyectos.find((x) => x.id === m.ver && !x.oculto) : null;
         let cuerpo;
-        if (m.privado) cuerpo = `<p class="marca-nota">${icono('candado')} Por contrato no se muestra en público.</p>`;
+        if (m.privado) cuerpo = `<p class="marca-nota">${icono('candado')} ${t('Por contrato no se muestra en público.')}</p>`;
         else if (m.imagenes) cuerpo = carrusel(grupo(m.imagenes, true), 0, 'carrusel--posts');
-        else cuerpo = pendiente('Por agregar', m.pendiente || 'Publicaciones por agregar');
-        const enlace = ver ? `<a class="marca-ver" href="proyecto.html?p=${ver.id}${m.privado ? '' : '#redes-sociales'}">${m.privado ? 'Pedir acceso' : 'Ver todo lo que hice para ' + esc(ver.tituloCorto || ver.titulo)} ${icono('flecha')}</a>` : '';
+        else cuerpo = pendiente(t('Por agregar'), m.pendiente || t('Publicaciones por agregar'));
+        const enlace = ver ? `<a class="marca-ver" href="proyecto.html?p=${ver.id}${m.privado ? '' : '#redes-sociales'}">${m.privado ? t('Pedir acceso') : t('Ver todo lo que hice para {x}', { x: esc(ver.tituloCorto || ver.titulo) })} ${icono('flecha')}</a>` : '';
         return `<div class="marca-panel" id="marca-panel-${i}" role="region" aria-labelledby="marca-${i}"${i === inicial ? '' : ' hidden'}>${cuerpo}${enlace}</div>`;
       }).join('');
-      const herramientas = p.herramientas ? `<aside class="marcas-herramientas"><h3>Herramientas</h3><div class="chips-herramientas">${p.herramientas.map((h) => `<span>${esc(h)}</span>`).join('')}</div></aside>` : '';
+      const herramientas = p.herramientas ? `<aside class="marcas-herramientas"><h3>${t('Herramientas')}</h3><div class="chips-herramientas">${p.herramientas.map((h) => `<span>${esc(h)}</span>`).join('')}</div></aside>` : '';
       const behance = (p.enlaces || []).filter((e) => e.url).map((e) => `<a class="enlace-suave" href="${e.url}" target="_blank" rel="noopener">${esc(e.texto)} ${icono('externo')}</a>`).join('');
       return '<div class="caja">'
         + `<section class="ficha-cabeza ficha-cabeza--marcas">${etiquetas}`
@@ -925,10 +1008,10 @@
       $('#ficha').innerHTML = `<div class="caja">${cabeza}`
         + `<form class="clave" id="form-clave"><span class="candado">${icono('candado')}</span>`
         + `<p>${esc(p.texto)}</p>`
-        + '<label class="campo"><span class="etiqueta">Clave</span><input name="clave" type="password" autocomplete="off" required /></label>'
-        + '<p class="error" id="error-clave" hidden>Esa no es la clave.</p>'
-        + '<button class="boton boton--acento" type="submit">Ver proyecto</button>'
-        + '<a class="enlace-suave" href="index.html#contacto">Pedir la clave</a></form></div>'
+        + `<label class="campo"><span class="etiqueta">${t('Clave')}</span><input name="clave" type="password" autocomplete="off" required /></label>`
+        + `<p class="error" id="error-clave" hidden>${t('Esa no es la clave.')}</p>`
+        + `<button class="boton boton--acento" type="submit">${t('Ver proyecto')}</button>`
+        + `<a class="enlace-suave" href="index.html#contacto">${t('Pedir la clave')}</a></form></div>`
         + sigue;
       $('#form-clave').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -963,12 +1046,12 @@
     };
     function abrirVisor(k, i) {
       const horizontal = horizontales.has(k) && grupos[k].length > 1;
-      const d = dialogo('visor', 'visor', 'Imágenes de ' + p.titulo);
+      const d = dialogo('visor', 'visor', t('Imágenes de {x}', { x: p.titulo }));
       d.classList.toggle('visor--horizontal', horizontal);
-      d.innerHTML = `<button class="cerrar visor-cerrar" type="button" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button>`
+      d.innerHTML = `<button class="cerrar visor-cerrar" type="button" data-cerrar aria-label="${t('Cerrar')}">${icono('cerrar')}</button>`
         + `<div class="visor-pista">${grupos[k].map((ruta, j) => `<div id="visor-${j}">${lamina(ruta, j, !horizontal && Math.abs(j - i) > 1, true)}</div>`).join('')}</div>`
-        + (horizontal ? `<button class="visor-flecha visor-flecha--atras" type="button" data-visor-mover="-1" aria-label="Anterior">${icono('atras')}</button>`
-          + `<button class="visor-flecha" type="button" data-visor-mover="1" aria-label="Siguiente">${icono('flecha')}</button>` : '');
+        + (horizontal ? `<button class="visor-flecha visor-flecha--atras" type="button" data-visor-mover="-1" aria-label="${t('Anterior')}">${icono('atras')}</button>`
+          + `<button class="visor-flecha" type="button" data-visor-mover="1" aria-label="${t('Siguiente')}">${icono('flecha')}</button>` : '');
       d.showModal();
       $('#visor-' + i, d).scrollIntoView(horizontal ? { block: 'nearest', inline: 'center' } : { block: 'start' });
       vigilarVideos(d);
@@ -986,16 +1069,16 @@
     };
     function abrirPost(idPost, titulo) {
       const d = dialogo('visor-ig', 'modal modal--ig', titulo);
-      d.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button>`
+      d.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="${t('Cerrar')}">${icono('cerrar')}</button>`
         + `<iframe src="https://www.instagram.com/p/${idPost}/embed/" title="${esc(titulo)}" allowfullscreen></iframe>`
-        + `<a class="enlace-suave" href="https://www.instagram.com/p/${idPost}/" target="_blank" rel="noopener">Abrir en Instagram ${icono('externo')}</a>`;
+        + `<a class="enlace-suave" href="https://www.instagram.com/p/${idPost}/" target="_blank" rel="noopener">${t('Abrir en Instagram')} ${icono('externo')}</a>`;
       d.showModal();
     }
     // Un video de YouTube o de Behance de una carpeta (13 dic), en grande.
     function abrirVideo(v, titulo) {
       const d = dialogo('visor-video', 'modal modal--video', titulo);
-      const afuera = v.tipo === 'youtube' ? ['https://www.youtube.com/watch?v=' + v.id, 'Abrir en YouTube'] : null;
-      d.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">${icono('cerrar')}</button>`
+      const afuera = v.tipo === 'youtube' ? ['https://www.youtube.com/watch?v=' + v.id, t('Abrir en YouTube')] : null;
+      d.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="${t('Cerrar')}">${icono('cerrar')}</button>`
         + `<div class="modal-video"><iframe src="${urlVideo(v)}" title="${esc(titulo)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>`
         + (afuera ? `<a class="enlace-suave" href="${afuera[0]}" target="_blank" rel="noopener">${afuera[1]} ${icono('externo')}</a>` : '');
       d.showModal();

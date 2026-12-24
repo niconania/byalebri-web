@@ -10,10 +10,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="img/marca/icono.png" />
   <link rel="stylesheet" href="recursos/estilos.css" />
+  <!-- En inglés, esconde los textos fijos en español hasta que app.js los traduzca (sin destello). -->
+  <script>(function () { var q = new URLSearchParams(location.search).get("lang"), s = null; try { s = localStorage.getItem("alebri-idioma"); } catch (e) {} var l = (q === "en" || q === "es") ? q : (s === "en" ? "en" : "es"); if (l === "en") { var h = document.documentElement; h.lang = "en"; h.classList.add("trad-pendiente"); setTimeout(function () { h.classList.remove("trad-pendiente"); }, 4000); } })();</script>
 </head>
 <body data-pagina="proyecto" data-area="todo">
   <main id="ficha"></main>
   <script src="recursos/datos.js"></script>
+  <script src="recursos/datos-en.js"></script>
+  <script src="recursos/interfaz-en.js"></script>
   <script src="recursos/medidas.js"></script>
   <script src="recursos/app.js"></script>
 </body>

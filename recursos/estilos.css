@@ -194,6 +194,10 @@ body[data-area="todo"] .cabecera .boton--acento { background: var(--azul); color
 /* Rodillos de tragamonedas en las palabras de las franjas */
 .letra { position: relative; display: inline-block; overflow: hidden; height: 1.06em; line-height: 1.06; vertical-align: top; }
 .letra-final { visibility: hidden; }
+/* En inglés, hasta que app.js traduce los textos fijos (ver el script del <head>). */
+html.trad-pendiente [data-i18n] { visibility: hidden !important; }
+.letra-sola { display: inline-block; line-height: 1.06; vertical-align: top; }
+.escenario.anima .letra-sola { animation: sube var(--dur, 900ms) calc(var(--d, 0ms) + 850ms) backwards; }
 .tira { position: absolute; left: 50%; top: 0; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, calc(var(--n) * -1.06em)); }
 .tira > span { height: 1.06em; }
 @keyframes rodar { from { transform: translate(-50%, 0); } }
@@ -295,7 +299,7 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .proyecto--vertical .proyecto-img img { object-position: center 30%; }
 .proyecto:hover .proyecto-img img { transform: scale(1.05); }
 .proyecto-img::after {
-  content: 'Ver proyecto →'; position: absolute; left: 16px; bottom: 16px; padding: 9px 16px; border-radius: 999px;
+  content: var(--txt-ver-proyecto, 'Ver proyecto →'); position: absolute; left: 16px; bottom: 16px; padding: 9px 16px; border-radius: 999px;
   background: var(--c); color: var(--c-texto); font-size: 14px; font-weight: 600; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s;
 }
 .proyecto:hover .proyecto-img::after { opacity: 1; transform: none; }
@@ -317,7 +321,9 @@ h2 em { font-style: normal; color: var(--acento-texto); transition: color .4s; }
 .proyecto--privado .proyecto-img { display: grid; place-items: center; align-content: center; gap: 12px; padding: 20px; background: #111; color: #fff; text-align: center; }
 .proyecto--privado .marca-colab { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; letter-spacing: -0.03em; }
 .proyecto--privado .pendiente { background: #fff; color: #111; }
-.proyecto--privado .proyecto-img::after { content: 'Pedir acceso →'; }
+.proyecto--privado .proyecto-img::after { content: var(--txt-pedir-acceso, 'Pedir acceso →'); }
+/* En inglés (con una variable, para no ganarle en especificidad a las tarjetas pendientes). */
+html[lang="en"] { --txt-ver-proyecto: 'View project →'; --txt-pedir-acceso: 'Request access →'; }
 .candado { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--azul); color: #fff; }
 .candado .icono { width: 28px; height: 28px; }
 .pendiente { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 12.5px; font-weight: 600; }
@@ -940,3 +946,10 @@ body.previa main { padding-top: 24px; }
   .premio--abre button { grid-template-columns: 54px 1fr; }
   .premio-ver { grid-column: 2; justify-self: start; }
 }
+
+/* 24 dic: el botón de idioma (ES · EN) en la cabecera. */
+.idioma { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding: 3px; border: 1.5px solid var(--linea); border-radius: 999px; background: rgba(255, 255, 255, .75); }
+.idioma button { min-width: 36px; padding: 5px 9px; border: 0; border-radius: 999px; background: none; color: var(--gris); font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .04em; cursor: pointer; }
+.idioma button:hover { color: var(--tinta); }
+.idioma button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+.idioma + .menu-movil { margin-left: 0; }

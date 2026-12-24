@@ -11,37 +11,41 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="img/marca/icono.png" />
   <link rel="stylesheet" href="recursos/estilos.css" />
+  <!-- En inglés, esconde los textos fijos en español hasta que app.js los traduzca (sin destello). -->
+  <script>(function () { var q = new URLSearchParams(location.search).get("lang"), s = null; try { s = localStorage.getItem("alebri-idioma"); } catch (e) {} var l = (q === "en" || q === "es") ? q : (s === "en" ? "en" : "es"); if (l === "en") { var h = document.documentElement; h.lang = "en"; h.classList.add("trad-pendiente"); setTimeout(function () { h.classList.remove("trad-pendiente"); }, 4000); } })();</script>
 </head>
 <body data-pagina="inicio" data-area="todo">
   <main>
     <!-- Portada: su video (4 dic) o, en pantallas angostas, su diseño de bloques. Cada bloque lleva a su área. -->
-    <section class="portada" aria-label="Portada">
+    <section class="portada" aria-label="Portada" data-i18n-aria="portada">
       <div class="escenario" id="escenario">
         <div class="lienzo" id="lienzo">
-          <nav class="franjas" id="franjas" aria-label="Áreas"></nav>
-          <h1 class="titular" id="titular">Un mundo lleno de historias, <br />infinitas formas de contarlas.</h1>
+          <nav class="franjas" id="franjas" aria-label="Áreas" data-i18n-aria="areas"></nav>
+          <h1 class="titular" id="titular" data-i18n="titular">Un mundo lleno de historias, <br />infinitas formas de contarlas.</h1>
         </div>
-        <button class="repetir" type="button" id="repetir" aria-label="Ver la animación otra vez"></button>
+        <button class="repetir" type="button" id="repetir" aria-label="Ver la animación otra vez" data-i18n-aria="repetir"></button>
       </div>
     </section>
 
-    <section class="presentacion">
+    <section class="presentacion" id="presentacion">
       <div class="caja">
         <div class="presentacion-fila">
-          <h2 class="saludo">Hola, soy <strong>Alejandra Briceño Cherubini</strong>, comunicadora creativa.</h2>
+          <h2 class="saludo" data-i18n="saludo">Hola, soy <strong>Alejandra Briceño Cherubini</strong>, comunicadora creativa.</h2>
           <div>
+            <div data-i18n="presentacion-texto">
             <p class="hero-bajada">Disfruto explorar distintas formas de comunicar.</p>
             <p class="hero-bajada">Por eso, mi identidad está inspirada en el CMYK: el <b class="t-azul">cian</b> representa el diseño; el <b class="t-amarillo">amarillo</b>, la animación; y el <b class="t-rosado">magenta</b>, el cine. Al unir estos tres colores aparece el <b>negro</b>, que representa el contenido: el espacio donde todo lo que me gusta hacer se encuentra.</p>
+            </div>
             <div class="acciones">
-              <a class="boton boton--acento" href="#proyectos">Ver proyectos</a>
-              <a class="boton boton--borde" href="#contacto">Hablemos</a>
+              <a class="boton boton--acento" href="#proyectos" data-i18n="ver-proyectos">Ver proyectos</a>
+              <a class="boton boton--borde" href="#contacto" data-i18n="hablemos">Hablemos</a>
             </div>
           </div>
         </div>
         <div class="numeros-bloque">
           <div class="numeros-fila">
             <div id="numero-marcas"></div>
-            <ul class="marcas-logos" id="marcas-logos" aria-label="Marcas con las que he trabajado"></ul>
+            <ul class="marcas-logos" id="marcas-logos" aria-label="Marcas con las que he trabajado" data-i18n-aria="marcas"></ul>
           </div>
           <div class="numeros" id="numeros"></div>
         </div>
@@ -51,24 +55,26 @@
     <section class="seccion seccion--negra" id="sobre-mi">
       <div class="caja sobre-grilla">
         <div data-revelar>
-          <p class="ceja">Sobre mí</p>
-          <h2>Soy Alejandra Briceño Cherubini, <em>alebri.</em></h2>
+          <p class="ceja" data-i18n="sobre-mi">Sobre mí</p>
+          <h2 data-i18n="sobre-titulo">Soy Alejandra Briceño Cherubini, <em>alebri.</em></h2>
+          <div data-i18n="sobre-texto">
           <p>Soy comunicadora, bailarina y el arte siempre ha estado presente en mi vida, lo que me ha llevado a explorar diferentes maneras de expresarme.</p>
           <p>He desarrollado habilidades que me permiten darle forma a mis ideas: el diseño, la animación, la dirección creativa, el storytelling y la creación de contenido.</p>
           <p>He trabajado con agencias, marcas de consumo masivo y proyectos independientes, desarrollando proyectos creativos de principio a fin, desde la conceptualización de una idea hasta su ejecución y producción de artes finales.</p>
+          </div>
           <div class="sobre-datos">
             <details class="desplegable">
-              <summary id="desplegar-programas"><h3>Programas</h3> <span class="cuenta" id="cuenta-habilidades"></span></summary>
+              <summary id="desplegar-programas"><h3 data-i18n="programas">Programas</h3> <span class="cuenta" id="cuenta-habilidades"></span></summary>
               <ul class="habilidades" id="lista-habilidades"></ul>
             </details>
             <details class="desplegable">
-              <summary id="desplegar-idiomas"><h3>Idiomas</h3> <span class="cuenta" id="cuenta-idiomas"></span></summary>
+              <summary id="desplegar-idiomas"><h3 data-i18n="idiomas">Idiomas</h3> <span class="cuenta" id="cuenta-idiomas"></span></summary>
               <ul class="idiomas" id="lista-idiomas"></ul>
             </details>
           </div>
         </div>
         <figure class="sobre-foto" data-revelar>
-          <img src="img/marca/alebri.webp" alt="Alejandra Briceño frente a un dibujo de animación" loading="lazy" />
+          <img src="img/marca/alebri.webp" alt="Alejandra Briceño frente a un dibujo de animación" data-i18n-alt="foto" loading="lazy" />
         </figure>
       </div>
     </section>
@@ -76,8 +82,8 @@
     <section class="seccion" id="areas">
       <div class="caja">
         <div class="cabeza">
-          <p class="ceja">Áreas</p>
-          <h2>Cuatro formas de contar <em>una misma historia.</em></h2>
+          <p class="ceja" data-i18n="areas">Áreas</p>
+          <h2 data-i18n="areas-titulo">Cuatro formas de contar <em>una misma historia.</em></h2>
         </div>
         <div class="areas" id="lista-areas"></div>
       </div>
@@ -87,10 +93,10 @@
       <div class="caja">
         <div class="cabeza cabeza--fila">
           <div>
-            <p class="ceja">Proyectos</p>
+            <p class="ceja" data-i18n="proyectos">Proyectos</p>
             <h2 id="titulo-proyectos">Todo lo que he hecho, <em>por áreas.</em></h2>
           </div>
-          <div class="filtros" id="filtros" role="group" aria-label="Filtrar proyectos por área"></div>
+          <div class="filtros" id="filtros" role="group" aria-label="Filtrar proyectos por área" data-i18n-aria="filtrar"></div>
         </div>
         <div class="subfiltros" id="subfiltros" role="group" aria-label="Filtrar diseño" hidden></div>
         <div class="proyectos" id="lista-proyectos"></div>
@@ -100,12 +106,12 @@
     <section class="seccion" id="experiencia">
       <div class="caja">
         <div class="cabeza">
-          <p class="ceja">Experiencia</p>
-          <h2>Dónde <em>he trabajado.</em></h2>
+          <p class="ceja" data-i18n="experiencia">Experiencia</p>
+          <h2 data-i18n="experiencia-titulo">Dónde <em>he trabajado.</em></h2>
         </div>
         <ol class="linea-tiempo" id="lista-experiencia"></ol>
         <div class="personales-bloque">
-          <h3 class="personales-titulo">Proyectos personales</h3>
+          <h3 class="personales-titulo" data-i18n="personales">Proyectos personales</h3>
           <ul class="personales" id="lista-personales"></ul>
         </div>
       </div>
@@ -115,8 +121,8 @@
       <div class="caja premios-grilla">
         <figure class="premios-foto" id="premios-foto" data-revelar></figure>
         <div>
-          <p class="ceja">Reconocimientos</p>
-          <h2>El resultado de <em>crear con intención.</em></h2>
+          <p class="ceja" data-i18n="reconocimientos">Reconocimientos</p>
+          <h2 data-i18n="reconocimientos-titulo">El resultado de <em>crear con intención.</em></h2>
           <ul class="premios" id="lista-premios"></ul>
         </div>
       </div>
@@ -125,30 +131,32 @@
     <section class="seccion" id="contacto">
       <div class="caja contacto-grilla">
         <div>
-          <p class="ceja">Contacto</p>
+          <p class="ceja" data-i18n="contacto">Contacto</p>
           <p class="lema"><span>let’s create</span> your visuals!</p>
-          <p class="contacto-texto">Cuéntame qué tienes en mente: una marca, una animación, un corto o una colaboración de contenido.</p>
+          <p class="contacto-texto" data-i18n="contacto-texto">Cuéntame qué tienes en mente: una marca, una animación, un corto o una colaboración de contenido.</p>
           <ul class="redes" id="lista-redes"></ul>
         </div>
         <form class="formulario" id="form-contacto" novalidate>
           <fieldset class="campo">
-            <legend>¿Qué necesitas?</legend>
+            <legend data-i18n="necesitas">¿Qué necesitas?</legend>
             <div class="chips" id="chips-contacto"></div>
-            <p class="error" data-error="tipos" hidden>Elige al menos una opción.</p>
+            <p class="error" data-error="tipos" data-i18n="error-tipos" hidden>Elige al menos una opción.</p>
           </fieldset>
           <div class="fila-2">
-            <label class="campo"><span class="etiqueta">Nombre</span><input name="nombre" autocomplete="name" /><span class="error" data-error="nombre" hidden>Dime tu nombre.</span></label>
-            <label class="campo"><span class="etiqueta">Correo</span><input name="correo" type="email" autocomplete="email" /><span class="error" data-error="correo" hidden>Necesito un correo para responderte.</span></label>
+            <label class="campo"><span class="etiqueta" data-i18n="nombre">Nombre</span><input name="nombre" autocomplete="name" /><span class="error" data-error="nombre" data-i18n="error-nombre" hidden>Dime tu nombre.</span></label>
+            <label class="campo"><span class="etiqueta" data-i18n="correo">Correo</span><input name="correo" type="email" autocomplete="email" /><span class="error" data-error="correo" data-i18n="error-correo" hidden>Necesito un correo para responderte.</span></label>
           </div>
-          <label class="campo campo--idea"><span class="etiqueta">Cuéntame tu idea</span><textarea name="mensaje" rows="4" placeholder="Ej.: estoy lanzando una marca de café y necesito el logo y las redes."></textarea><span class="error" data-error="mensaje" hidden>Cuéntame un poco de tu proyecto.</span></label>
-          <button class="boton boton--acento boton--ancho" type="submit">Enviar</button>
-          <p class="nota">Prototipo: el mensaje se muestra, no se envía.</p>
+          <label class="campo campo--idea"><span class="etiqueta" data-i18n="idea">Cuéntame tu idea</span><textarea name="mensaje" rows="4" placeholder="Ej.: estoy lanzando una marca de café y necesito el logo y las redes." data-i18n-placeholder="idea-ejemplo"></textarea><span class="error" data-error="mensaje" data-i18n="error-mensaje" hidden>Cuéntame un poco de tu proyecto.</span></label>
+          <button class="boton boton--acento boton--ancho" type="submit" data-i18n="enviar">Enviar</button>
+          <p class="nota" data-i18n="nota-prototipo">Prototipo: el mensaje se muestra, no se envía.</p>
         </form>
       </div>
     </section>
   </main>
 
   <script src="recursos/datos.js"></script>
+  <script src="recursos/datos-en.js"></script>
+  <script src="recursos/interfaz-en.js"></script>
   <script src="recursos/app.js"></script>
 </body>
 </html>

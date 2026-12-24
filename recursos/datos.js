@@ -16,6 +16,9 @@ window.ALEBRI = {
   portada: {
     video: { horizontal: 'video/portada-horizontal.mp4', vertical: 'video/portada-vertical.mp4' },
     poster: { horizontal: 'img/marca/portada-final.webp', vertical: 'img/marca/portada-final-vertical.webp' },
+    // 24 dic: en inglés, sus videos en inglés (mismas franjas, medidas iguales).
+    videoEn: { horizontal: 'video/portada-horizontal-en.mp4', vertical: 'video/portada-vertical-en.mp4' },
+    posterEn: { horizontal: 'img/marca/portada-final-en.webp', vertical: 'img/marca/portada-final-vertical-en.webp' },
     horizontal: {
       diseno: { franja: [0, 45.23, 55.34, 51.16], texto: [53.2, 87.4, 'der'] },
       animacion: { franja: [55.34, 0, 25.42, 100], texto: [57.1, 37.4] },
