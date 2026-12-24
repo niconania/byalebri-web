@@ -16,9 +16,9 @@ window.ALEBRI_INTERFAZ_EN = {
     titular: 'A world full of stories. <br />Endless ways to tell them.',
     repetir: 'Play the animation again',
     saludo: 'Hi, I’m <strong>Alejandra Briceño Cherubini</strong>, a creative communicator.', // (suyo)
-    // (suyo) con los colores del CMYK marcados como en español
-    'presentacion-texto': '<p class="hero-bajada">I’m passionate about many things and love exploring different ways to communicate.</p>'
-      + '<p class="hero-bajada">That’s why my identity is inspired by CMYK: <b class="t-azul">cyan</b> represents design; <b class="t-amarillo">yellow</b>, animation; and <b class="t-rosado">magenta</b>, film. Together, these three colors form <b>black</b>, which represents content: a space where everything I love doing comes together.</p>',
+    // (suyo) desde "cyan represents". 24 dic: el comienzo ("Every color… inspired by
+    // CMYK") es nuestro, por su texto nuevo en español, y el color va en las áreas.
+    'presentacion-texto': '<p class="hero-bajada">Every color on this page has a meaning and is inspired by CMYK: cyan represents <b class="t-azul">design</b>; yellow, <b class="t-amarillo">animation</b>; and magenta, <b class="t-rosado">film</b>. Together, these three colors form black, which represents <b class="t-negro">content</b>: a space where everything I love doing comes together.</p>',
     'ver-proyectos': 'See projects',
     hablemos: 'Let’s talk',
     marcas: 'Brands I’ve worked with',
@@ -128,7 +128,6 @@ window.ALEBRI_INTERFAZ_EN = {
     'Secciones de {x}': '{x} sections',
     'Marcas': 'Brands',
     'Aquí va el video': 'Video coming soon',
-    'Por contrato no se muestra en público.': 'This work can’t be shown publicly due to a contract.',
     'Pedir acceso': 'Request access',
     'Ver todo lo que hice para {x}': 'See everything I did for {x}',
     'Publicaciones por agregar': 'Posts coming soon',

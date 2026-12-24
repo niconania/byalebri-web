@@ -86,7 +86,8 @@ window.ALEBRI = {
   numeros: [
     { marcas: true, texto: 'marcas con las que he trabajado' },
     { valor: 7, texto: 'años creando', prefijo: '+' },
-    { valor: 4, texto: 'cortometrajes animados', junto: { valor: 2, texto: 'documentales' } },
+    { valor: 4, texto: 'cortometrajes animados' },
+    { valor: 2, texto: 'documentales' },
   ],
 
   // Cada proyecto: "area" es su área principal y "tambien" las otras donde sale.
@@ -276,7 +277,7 @@ window.ALEBRI = {
         { id: 'dupr-nationals', titulo: 'DUPR Nationals',
           subtitulo: 'Primer torneo nacional de pickleball en Venezuela, realizado en alianza con DUPR, que contó con +300 asistentes y la participación de jugadores profesionales de talla mundial provenientes de Puerto Rico, Estados Unidos y España.',
           lugares: [
-            { lugar: 'Venezuela', fila: true, imagenes: ['la-cocina/dupr-ve-01.webp', 'la-cocina/dupr-ve-02.webp', 'la-cocina/dupr-ve-03.webp', 'la-cocina/dupr-ve-04.webp', 'la-cocina/dupr-ve-05.webp', 'la-cocina/dupr-ve-06.webp', 'la-cocina/dupr-ve-07.webp', 'la-cocina/dupr-ve-08.webp', 'la-cocina/dupr-ve-09.webp', 'la-cocina/dupr-ve-10.webp', 'la-cocina/dupr-ve-11.webp'],
+            { lugar: 'Venezuela', fila: true, fotoAlLado: true, imagenes: ['la-cocina/dupr-ve-01.webp', 'la-cocina/dupr-ve-02.webp', 'la-cocina/dupr-ve-03.webp', 'la-cocina/dupr-ve-04.webp', 'la-cocina/dupr-ve-05.webp', 'la-cocina/dupr-ve-06.webp', 'la-cocina/dupr-ve-07.webp', 'la-cocina/dupr-ve-08.webp', 'la-cocina/dupr-ve-09.webp', 'la-cocina/dupr-ve-10.webp', 'la-cocina/dupr-ve-11.webp'],
               ig: [{ id: 'C2sYG7FO44L', texto: 'Proceso del backing', nota: 'Con Andrea Goncalves', video: true }, { id: 'C33C4CyuOMd', texto: 'Los easter eggs del backing', video: true }, { id: 'C23QQAYrlV6', texto: 'DUPR Nationals dump' }] },
             { lugar: 'España', junto: true, imagenes: ['la-cocina/dupr-es-01.webp', 'la-cocina/dupr-es-02.webp'] },
             { lugar: 'Puerto Rico', junto: true, imagenes: ['la-cocina/dupr-pr-01.webp'] },
@@ -541,7 +542,7 @@ window.ALEBRI = {
   // la ficha en pequeño (con su botón, si va en "#") y "Ver proyecto completo".
   premios: [
     { titulo: 'Diseñadora del año', lugar: 'WOS Awards 2026 · Amarillo Creative Lab', area: 'diseno' },
-    { titulo: 'Shortlist Digital', lugar: 'Young Lions Cannes Venezuela · 2026', area: 'animacion', abre: { imagenes: ['premios/shortlist-certificado.webp', 'premios/shortlist-caso.webp'] } },
+    { titulo: 'Shortlist Digital', lugar: 'Young Lions Cannes Venezuela · 2026', area: 'animacion', abre: { imagenes: ['premios/shortlist-caso.webp'], esquina: 'premios/shortlist-certificado.webp' } },
     { titulo: 'Mención Especial', lugar: 'Cortoscopio 2023 · Raíces · Unión Europea en Venezuela', area: 'cine', abre: { proyecto: 'raices' } },
     { titulo: 'Cum laude', lugar: 'Comunicación Social · Universidad Monteávila · 4.º lugar de la promoción', area: 'contenido' },
     { titulo: 'Mascota ganadora', lugar: 'Universidad Monteávila · 2020', area: 'diseno', abre: { proyecto: 'uma#mascota' } },

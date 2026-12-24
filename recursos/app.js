@@ -208,11 +208,10 @@
     let filtro = hashArea || 'todo';
     let sub = null;
 
-    // Un número puede llevar otro al lado, en su mismo color (4 cortos · 2 documentales).
     // 22 dic: las marcas se cuentan solas (las de D.marcas) y sus logos van a la
     // izquierda de los números. Cada logo es una silueta que se pinta con CSS (mask).
     const cifra = (n) => `<div><strong data-contar="${n.marcas ? D.marcas.length : n.valor}" data-prefijo="${n.prefijo || ''}">0</strong><span>${esc(n.texto)}</span></div>`;
-    const numero = (n, i) => `<div class="numero${n.junto ? ' numero--doble' : ''}${n.marcas ? ' numero--marcas' : ''}" data-revelar style="--i:${i}">${cifra(n)}${n.junto ? cifra(n.junto) : ''}</div>`;
+    const numero = (n, i) => `<div class="numero${n.marcas ? ' numero--marcas' : ''}" data-revelar style="--i:${i}">${cifra(n)}</div>`;
     $('#numero-marcas').innerHTML = D.numeros.filter((n) => n.marcas).map(numero).join('');
     $('#numeros').innerHTML = D.numeros.filter((n) => !n.marcas).map(numero).join('');
     // Abierta como archivo (file://), el navegador no deja usar las imágenes como
@@ -355,7 +354,9 @@
       d.setAttribute('aria-label', premio.titulo);
       d.innerHTML = `<button class="cerrar" type="button" data-cerrar aria-label="${t('Cerrar')}">${icono('cerrar')}</button>`
         + `<div class="modal-premio-cabeza"><strong>${esc(premio.titulo)}</strong><span>${esc(premio.lugar)}</span></div>`
-        + (a.imagenes ? `<div class="modal-premio-imagenes">${a.imagenes.map((ruta) => `<img src="${img(ruta)}" alt="${esc(premio.titulo)}" />`).join('')}</div>` : '')
+        // 24 dic: "esquina" (el certificado del Shortlist) va chiquito, abajo al lado de la imagen grande.
+        + (a.imagenes ? `<div class="modal-premio-imagenes${a.esquina ? ' modal-premio-imagenes--esquina' : ''}">${a.imagenes.map((ruta) => `<img src="${img(ruta)}" alt="${esc(premio.titulo)}" />`).join('')}`
+          + (a.esquina ? `<img class="modal-premio-esquina" src="${img(a.esquina)}" alt="${esc(premio.titulo)}" />` : '') + '</div>' : '')
         + (a.proyecto ? `<iframe class="modal-premio-previa" src="proyecto.html?p=${idProyecto}&previa=1${idioma === 'en' ? '&lang=en' : ''}${boton ? '#' + boton : ''}" title="${t('Vista previa: {x}', { x: esc(premio.titulo) })}"></iframe>`
           + `<a class="boton boton--acento" href="${enlace}">${t('Ver proyecto completo')} ${icono('flecha')}</a>` : '');
       d.showModal();
@@ -740,10 +741,12 @@
           const lugar = (l) => {
             const fotos = l.imagenes || [];
             const k = grupo(fotos, true);
-            const videos = (l.ig || []).map((x) => pieza({ ig: x.id, texto: x.texto, nota: x.nota, video: x.video })).join('');
+            // 24 dic: con "fotoAlLado", la primera foto va al lado de los videos y el carrusel sigue con las demás.
+            const lado = l.fotoAlLado && l.ig && fotos.length ? 1 : 0;
+            const videos = (l.ig || []).map((x) => pieza({ ig: x.id, texto: x.texto, nota: x.nota, video: x.video })).join('') + (lado ? ampliable(k, 0) : '');
             return `<section class="lugar"${l.junto ? ` style="--n:${fotos.length}"` : ''}><h3 class="lugar-nombre">${icono('pin')}${esc(l.lugar)}</h3>`
               + (videos ? `<div class="identidad-grilla lugar-videos">${videos}</div>` : '')
-              + (l.fila ? carrusel(k, 0, 'carrusel--fotos') : `<div class="identidad-grilla">${fotos.map((_, j) => ampliable(k, j)).join('')}</div>`)
+              + (l.fila ? carrusel(k, lado, 'carrusel--fotos') : `<div class="identidad-grilla">${desdeHasta(lado, fotos.length).map((j) => ampliable(k, j)).join('')}</div>`)
               + '</section>';
           };
           let juntos = [];
@@ -942,7 +945,8 @@
       };
       if (p.video) {
         const cabezaVideo = `<section class="ficha-cabeza ficha-cabeza--carpeta">${etiquetas}`
-          + `<div class="carpeta-cabeza"><div><h1>${esc(p.titulo)}</h1>${meta}</div><div>${parrafos(p.texto)}</div></div></section>`;
+          // 24 dic: el título en dos líneas (Quemadito / Podcast), para que no quede un espacio vacío arriba.
+          + `<div class="carpeta-cabeza"><div><h1>${esc(p.titulo).split(' ').join('<br />')}</h1>${meta}</div><div>${parrafos(p.texto)}</div></div></section>`;
         return '<div class="caja">' + cabezaVideo + '<div class="carpeta-con-video">'
           + `<div class="carpeta-video">${reproductor()}<div class="identidad-datos">${datos(false)}</div></div>`
           + `<div class="carpeta-bloques">${p.bloquesEnBotones ? enBotones() : bloques}</div></div></div>`;
@@ -967,7 +971,7 @@
       const paneles = p.marcas.map((m, i) => {
         const ver = m.ver ? D.proyectos.find((x) => x.id === m.ver && !x.oculto) : null;
         let cuerpo;
-        if (m.privado) cuerpo = `<p class="marca-nota">${icono('candado')} ${t('Por contrato no se muestra en público.')}</p>`;
+        if (m.privado) cuerpo = ''; // 24 dic: sin el aviso de "por contrato"; el candado ya va en su botón.
         else if (m.imagenes) cuerpo = carrusel(grupo(m.imagenes, true), 0, 'carrusel--posts');
         else cuerpo = pendiente(t('Por agregar'), m.pendiente || t('Publicaciones por agregar'));
         const enlace = ver ? `<a class="marca-ver" href="proyecto.html?p=${ver.id}${m.privado ? '' : '#redes-sociales'}">${m.privado ? t('Pedir acceso') : t('Ver todo lo que hice para {x}', { x: esc(ver.tituloCorto || ver.titulo) })} ${icono('flecha')}</a>` : '';

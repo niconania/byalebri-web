@@ -213,6 +213,7 @@ html.trad-pendiente [data-i18n] { visibility: hidden !important; }
 .t-azul { color: var(--azul); }
 .t-amarillo { color: #c98a00; }
 .t-rosado { color: var(--rosado); }
+.t-negro { color: var(--tinta); }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* 22 dic: a la izquierda, los logos de las marcas con las que ha trabajado; a la
@@ -222,21 +223,21 @@ html.trad-pendiente [data-i18n] { visibility: hidden !important; }
 .numeros-bloque { margin-top: 44px; border-top: 2px solid var(--tinta); }
 .numeros-fila { display: grid; grid-template-columns: minmax(230px, .32fr) minmax(0, 1fr); align-items: center; border-bottom: 1px solid var(--linea); }
 .numeros-fila .numero { padding-left: 0; border-left: 0; }
-.marcas-logos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 22px 26px; align-content: center; margin: 0; padding: 26px 0 26px 32px; border-left: 1px solid var(--linea); list-style: none; }
+.marcas-logos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 22px 26px; align-content: center; margin: 0; padding: 26px 0 26px 32px; list-style: none; }
 .marca-logo { display: grid; place-items: center; height: 52px; }
 .marca-logo span { display: block; width: 100%; max-width: 130px; height: 100%; background: var(--tinta); opacity: .8; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transform: scale(var(--escala, 1)); transition: opacity .25s, background-color .25s; }
 .marca-logo:hover span { opacity: 1; background: var(--acento-texto); }
 .marca-logo--texto { font-size: 14px; font-weight: 800; line-height: 1.1; text-align: center; letter-spacing: -0.01em; opacity: .8; }
 .marca-logo--img img { width: auto; max-width: min(100%, 130px); height: auto; max-height: 52px; object-fit: contain; opacity: .8; }
-.numeros { display: grid; grid-template-columns: minmax(230px, .32fr) minmax(0, 1fr); align-content: center; }
+/* 24 dic: los años, los cortos y los documentales en tres espacios iguales. */
+.numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
 .numero { padding: 24px 0 26px 32px; border-left: 1px solid var(--linea); }
 .numeros .numero:first-child { padding-left: 0; border-left: 0; }
 .numero strong { display: block; font-size: clamp(48px, 5.2vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .numero--marcas strong { color: var(--azul); }
 .numeros .numero:nth-child(1) strong { color: #e8a21c; }
-.numeros .numero:nth-child(2) strong { color: var(--rosado); }
+.numeros .numero:nth-child(n+2) strong { color: var(--rosado); }
 .numero span { display: block; margin-top: 8px; font-size: 15.5px; color: var(--gris); }
-.numero--doble { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 36px; }
 
 /* ── Secciones ── */
 .seccion { padding: 96px 0; }
@@ -357,7 +358,8 @@ html[lang="en"] { --txt-ver-proyecto: 'View project →'; --txt-pedir-acceso: 'R
 
 /* Reconocimientos */
 .premios-grilla { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: center; }
-.premios-foto { position: relative; width: 100%; aspect-ratio: 4 / 5; margin: 0; overflow: hidden; border-radius: var(--radio); background: #e5e2df; transform: rotate(-2deg); box-shadow: 0 24px 50px rgba(0, 0, 0, .14); }
+/* 24 dic: más chica y nunca más alta que la pantalla, para que se vea el recuadro entero. */
+.premios-foto { position: relative; justify-self: center; width: min(100%, 470px, calc((100svh - 220px) * .8)); aspect-ratio: 4 / 5; margin: 0; overflow: hidden; border-radius: var(--radio); background: #e5e2df; transform: rotate(-2deg); box-shadow: 0 24px 50px rgba(0, 0, 0, .14); }
 /* 22 dic: sus fotos se van turnando (si hay más de una), con puntitos abajo. */
 .premios-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s; }
 .premios-foto img.activa { opacity: 1; }
@@ -541,7 +543,7 @@ html[lang="en"] { --txt-ver-proyecto: 'View project →'; --txt-pedir-acceso: 'R
 .lugar-nombre { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 16px; font-weight: 700; }
 .lugar-nombre .icono { width: 19px; height: 19px; color: var(--acento-texto); }
 /* Subtítulo de un botón o de una campaña (Natuchips). */
-.panel-subtitulo { max-width: 46em; margin: 0 0 16px; font-size: 16px; color: var(--gris); }
+.panel-subtitulo { margin: 0 0 16px; font-size: 16px; color: var(--gris); }
 /* 22 dic (Natuchips): un botoncito por campaña, y debajo, la elegida. */
 .campanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--linea); }
 .campana-boton { padding: 7px 14px; border: 1.5px solid var(--linea); border-radius: 999px; background: #fff; color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .2s, background-color .2s, color .2s; }
@@ -640,7 +642,6 @@ html[lang="en"] { --txt-ver-proyecto: 'View project →'; --txt-pedir-acceso: 'R
 .marca-panel { padding: 22px 0 10px; }
 .marca-panel .carrusel { margin-top: 0; }
 .marca-panel .bloque-pendiente { max-width: 560px; }
-.marca-nota { display: flex; align-items: center; gap: 10px; color: var(--gris); }
 .marca-ver { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; text-decoration: none; }
 .marca-ver:hover { color: var(--acento-texto); }
 .marcas-paneles { min-height: 120px; margin-bottom: 70px; }
@@ -801,9 +802,9 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
   .hito-punto { left: -34px; top: 2px; }
   .personales { grid-template-columns: 1fr; }
   .sobre-datos { grid-template-columns: 1fr; }
-  .numeros-fila, .numeros { grid-template-columns: 1fr; }
-  .numero, .numero--doble { padding-left: 0; border-left: 0; }
-  .numeros .numero + .numero { border-top: 1px solid var(--linea); }
+  .numeros-fila { grid-template-columns: 1fr; }
+  .numeros .numero { padding: 20px 0 22px 14px; }
+  .numeros .numero span { font-size: 13px; }
   .marcas-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 22px; padding: 6px 0 26px; border-left: 0; }
   .marca-logo { height: 42px; }
   .marca-logo--img img { max-height: 42px; }
@@ -885,6 +886,9 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 .panel-pestana .carrusel--fila .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 40px) / 5 * 1.25); }
 /* DUPR: los videos arriba y las fotos en una sola fila, del alto de una de 5 por fila. */
 .lugar-videos { margin-bottom: 10px; }
+/* 24 dic: la primera foto llena el espacio al lado de los videos, a su misma altura. */
+.lugar-videos .ampliar { position: relative; grid-column: span 2; }
+.lugar-videos .ampliar img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 .carrusel--fotos { container-type: inline-size; }
 .carrusel--fotos .carrusel-pista { gap: 10px; }
 .carrusel--fotos .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 40px) / 5 * 1.5); }
@@ -930,6 +934,9 @@ dialog::backdrop { background: rgba(17, 17, 17, .72); }
 .modal-premio-cabeza span { color: var(--gris); }
 .modal-premio-imagenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start; overflow-y: auto; padding: 0 24px 24px; }
 .modal-premio-imagenes img { width: 100%; border-radius: 12px; }
+/* 24 dic (Shortlist): su caso en grande y el certificado chiquito, abajo en la esquina. */
+.modal-premio-imagenes--esquina { grid-template-columns: minmax(0, 1fr) clamp(96px, 15%, 170px); align-items: end; }
+.modal-premio-imagenes--esquina > img:first-child { width: min(100%, calc((100svh - 190px) * 1.5)); justify-self: end; }
 .modal-premio-previa { width: 100%; height: min(70vh, 720px); border: 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); background: var(--fondo); }
 .modal--premio .boton { justify-self: end; margin: 14px 24px 20px; }
 /* La ficha dentro del pop-up (proyecto.html?...&previa=1): sin márgenes de cabecera. */
@@ -937,6 +944,10 @@ body.previa { --alto-cabecera: 0px; }
 body.previa main { padding-top: 24px; }
 @media (max-width: 860px) {
   .sobre-grilla { grid-template-columns: 1fr; }
+  .modal-premio-imagenes--esquina { grid-template-columns: 1fr; }
+  .modal-premio-imagenes .modal-premio-esquina { width: 120px; justify-self: end; }
+  /* En el celular, la foto del DUPR va debajo de los videos, a todo el ancho. */
+  .lugar-videos .ampliar { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
   .lugares-juntos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 6px; }
   .lugares-juntos .identidad-grilla { gap: 6px; }
   .carrusel--fotos .carrusel-pista .ampliar :is(img, video) { height: calc((100cqw - 12px) / 3 * 1.5); }

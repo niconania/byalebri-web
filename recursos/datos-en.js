@@ -41,10 +41,8 @@ window.ALEBRI_EN = {
     numeros: [
       { texto: 'Brands I’ve worked with' },
       { texto: 'Years of experience' }, // (suyo)
-      {
-        texto: 'Animated short films', // (suyo)
-        junto: { texto: 'Documentaries' }, // (suyo)
-      },
+      { texto: 'Animated short films' }, // (suyo)
+      { texto: 'Documentaries' }, // (suyo)
     ],
     proyectos: {
       raices: {
